@@ -11,7 +11,8 @@ chega limpa. Este script, só com biblioteca padrão:
 - aceita números com vírgula decimal ("6,5" -> 6.5);
 - rejeita, com linha e motivo, o que não dá para corrigir sem
   inventar dado: ticket duplicado/vazio, data inválida, campo
-  obrigatório vazio, número inválido, valor fora do domínio,
+  obrigatório vazio, número inválido ou não finito (NaN/inf/-inf),
+  valor fora do domínio,
   satisfação fora de 1-5 e `sla_cumprido` incoerente com
   status/tempo/SLA.
 
@@ -29,6 +30,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -100,9 +102,13 @@ def _numero(valor: str) -> float | None:
     if not valor:
         return None
     try:
-        return float(valor.replace(",", "."))
+        numero = float(valor.replace(",", "."))
     except ValueError:
         return None
+    # float() aceita NaN/inf/-inf, mas eles não são medidas válidas e
+    # quebrariam comparações/formatação depois. Tratar como inválido
+    # faz a linha ser rejeitada com motivo, sem derrubar a limpeza.
+    return numero if math.isfinite(numero) else None
 
 
 def _fmt_numero(valor: float) -> str:

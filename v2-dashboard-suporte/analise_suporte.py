@@ -17,6 +17,7 @@ import argparse
 import calendar
 import csv
 import json
+import math
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -95,9 +96,14 @@ def _float_ou_none(valor: str, campo: str, linha: int) -> float | None:
     if not valor:
         return None
     try:
-        return float(valor.replace(",", "."))
+        numero = float(valor.replace(",", "."))
     except ValueError as exc:
         raise ErroDeDados(f"linha {linha}: '{campo}' não é número: {valor!r}") from exc
+    if not math.isfinite(numero):
+        raise ErroDeDados(
+            f"linha {linha}: '{campo}' deve ser número finito: {valor!r}"
+        )
+    return numero
 
 
 def carregar_chamados(caminho: Path) -> list[Chamado]:
@@ -129,6 +135,26 @@ def carregar_chamados(caminho: Path) -> list[Chamado]:
             if sla_h is None or sla_h <= 0:
                 raise ErroDeDados(f"linha {numero_linha}: sla_h deve ser maior que zero")
 
+            tempo_resolucao_h = _float_ou_none(
+                linha["tempo_resolucao_h"], "tempo_resolucao_h", numero_linha
+            )
+            if tempo_resolucao_h is not None and tempo_resolucao_h < 0:
+                raise ErroDeDados(
+                    f"linha {numero_linha}: tempo_resolucao_h deve ser "
+                    f"maior ou igual a zero: {linha['tempo_resolucao_h']!r}"
+                )
+
+            satisfacao = _float_ou_none(
+                linha["satisfacao"], "satisfacao", numero_linha
+            )
+            if satisfacao is not None and (
+                satisfacao != int(satisfacao) or not 1 <= satisfacao <= 5
+            ):
+                raise ErroDeDados(
+                    f"linha {numero_linha}: satisfacao deve ser inteiro "
+                    f"de 1 a 5 ou vazia: {linha['satisfacao']!r}"
+                )
+
             chamados.append(
                 Chamado(
                     ticket_id=ticket_id,
@@ -138,12 +164,10 @@ def carregar_chamados(caminho: Path) -> list[Chamado]:
                     prioridade=(linha["prioridade"] or "").strip(),
                     status=(linha["status"] or "").strip(),
                     equipe=(linha["equipe"] or "").strip(),
-                    tempo_resolucao_h=_float_ou_none(
-                        linha["tempo_resolucao_h"], "tempo_resolucao_h", numero_linha
-                    ),
+                    tempo_resolucao_h=tempo_resolucao_h,
                     sla_h=sla_h,
                     sla_cumprido=(linha["sla_cumprido"] or "").strip(),
-                    satisfacao=_float_ou_none(linha["satisfacao"], "satisfacao", numero_linha),
+                    satisfacao=satisfacao,
                 )
             )
 

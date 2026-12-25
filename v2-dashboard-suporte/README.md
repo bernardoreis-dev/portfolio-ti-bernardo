@@ -24,7 +24,7 @@ python3 analise_suporte.py
 # relatorios/rejeitados_limpeza.csv (5 limpos, 9 rejeitados com motivo)
 python3 limpar_chamados.py
 
-# Testes automatizados (29 testes: análise + limpeza, valores calculados à mão)
+# Testes automatizados (33 testes: análise + limpeza, valores calculados à mão)
 python3 -m unittest discover -s tests -v
 ```
 
@@ -49,8 +49,10 @@ Saída esperada com a base incluída:
 
 ## O que o script faz
 
-1. **Valida a entrada** — colunas obrigatórias, datas ISO, números, `sla_h > 0`,
-   `ticket_id` vazio ou duplicado. Erro aponta a linha exata do CSV.
+1. **Valida a entrada** — colunas obrigatórias, datas ISO, números finitos
+   (NaN/inf/-inf são rejeitados), `sla_h > 0`, `tempo_resolucao_h >= 0`,
+   `satisfacao` inteira de 1 a 5 ou vazia, `ticket_id` vazio ou duplicado.
+   Erro aponta a linha exata do CSV.
 2. **Calcula KPIs** — volume, taxa de resolução, tempo médio/mediano/p90 de resolução,
    os dois SLAs (resolvidos e operacional, ver Método), satisfação média e % de notas 4–5,
    idade do backlog e abertos vencidos/antigos.
@@ -66,7 +68,7 @@ Saída esperada com a base incluída:
 7. **Limpa CSV sujo antes da análise** (`limpar_chamados.py`) — normaliza cabeçalhos,
    espaços, caixa/acentos em campos de domínio, datas em formatos comuns e números com
    vírgula decimal; o que não dá para corrigir sem inventar dado (duplicado, data inválida,
-   campo vazio, fora de domínio, SLA incoerente) vai para o relatório de rejeitados com
+   campo vazio, número não finito, fora de domínio, SLA incoerente) vai para o relatório de rejeitados com
    linha e motivo. Exemplo incluído: 14 registros sujos -> 5 limpos + 9 rejeitados.
 
 ## Achados na base de estudo
