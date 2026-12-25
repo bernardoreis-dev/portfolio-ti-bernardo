@@ -35,28 +35,46 @@ def normalizar(texto: str) -> str:
 # As variantes são geradas por combinação (equipamento × ação/estado) para
 # cobrir formulações comuns do mesmo fato, sem decorar frases isoladas.
 # Um caixa só fora do ar NÃO entra aqui: continua impacto individual.
+_EQUIPAMENTOS_PDV_SINGULAR = ("caixa", "pdv", "ponto de venda", "terminal de caixa")
+_EQUIPAMENTOS_PDV_PLURAL = (
+    "caixas", "pdvs", "pontos de venda", "terminais de caixa",
+)
 FRASES_INDISPONIBILIDADE_GERAL_PDV = [
     *(
         f"nenhum {equipamento} consegue {acao}"
-        for equipamento in ("caixa", "pdv")
+        for equipamento in _EQUIPAMENTOS_PDV_SINGULAR
         for acao in ("finalizar", "vender", "operar")
     ),
     *(
         f"todos os {equipamento} {auxiliar}{estado}"
-        for equipamento in ("caixas", "pdvs")
-        for auxiliar in ("", "estao ", "ficaram ")
+        for equipamento in _EQUIPAMENTOS_PDV_PLURAL
+        for auxiliar in ("", "estao ", "ficaram ", "continuam ", "seguem ", "permanecem ")
         for estado in (
-            "fora do ar", "indisponiveis", "parados",
+            "fora do ar", "indisponiveis", "parados", "inoperantes",
             "sem funcionar", "nao funcionam", "nao vendem",
+            "nao operacionais", "nao estao operacionais",
         )
     ),
-    "nenhum caixa funcionando", "nenhum pdv funcionando",
-    "nenhum caixa esta funcionando", "nenhum pdv esta funcionando",
-    "nenhum caixa funciona", "nenhum pdv funciona",
-    "sem nenhum caixa funcionando", "sem nenhum pdv funcionando",
-    "loja sem nenhum caixa funcionando", "loja sem nenhum pdv funcionando",
-    "nao ha nenhum caixa funcionando", "nao ha nenhum pdv funcionando",
-    "nao tem nenhum caixa funcionando", "nao tem nenhum pdv funcionando",
+    *(
+        f"nenhum {equipamento} {auxiliar}{estado}"
+        for equipamento in _EQUIPAMENTOS_PDV_SINGULAR
+        for auxiliar in ("", "esta ")
+        for estado in ("funcionando", "operacional", "disponivel")
+    ),
+    *(
+        f"nenhum {equipamento} funciona"
+        for equipamento in _EQUIPAMENTOS_PDV_SINGULAR
+    ),
+    *(
+        f"{prefixo} nenhum {equipamento} {estado}"
+        for prefixo in ("sem", "loja sem", "nao ha", "nao tem")
+        for equipamento in _EQUIPAMENTOS_PDV_SINGULAR
+        for estado in ("funcionando", "operacional", "disponivel")
+    ),
+    *(
+        f"ninguem consegue {acao}"
+        for acao in ("vender", "finalizar", "operar", "finalizar venda", "finalizar vendas")
+    ),
 ]
 
 # Ordem importa apenas como desempate: categorias operacionais específicas
@@ -64,7 +82,9 @@ FRASES_INDISPONIBILIDADE_GERAL_PDV = [
 CATEGORIAS: dict[str, dict[str, object]] = {
     "PDV/Caixa": {
         "termos": [
-            "pdv", "pdvs", "caixa", "caixas", "cupom fiscal", "nota fiscal", "leitor de codigo",
+            "pdv", "pdvs", "caixa", "caixas", "ponto de venda", "pontos de venda",
+            "terminal de caixa", "terminais de caixa",
+            "cupom fiscal", "nota fiscal", "leitor de codigo",
             "pin pad", "pinpad", "gaveta de dinheiro", "nao vende", "sem vender",
             "nao consigo vender", "nao consegue vender", "nao conseguem vender",
             "pdv indisponivel", "loja inteira",
@@ -151,8 +171,11 @@ FRONTEIRAS_DE_CLAUSULA = {"|", "mas", "porem", "entretanto", "contudo", "todavia
 # lista (ex.: "dúvida" em "sem dúvida houve fraude") quebram o escopo.
 PONTE_DE_NEGACAO = {
     # ligação, artigos, preposições e determinantes
-    "e", "sao", "foi", "foram", "houve", "ha", "estou", "esta", "estao",
+    "e", "sao", "foi", "foram", "houve", "ha", "havia", "estou", "esta", "estao",
     "era", "se", "trata", "que", "de", "do", "da", "dos", "das",
+    # verbos de existência/constatação comuns em "não existe/há relato de..."
+    "existe", "existem", "consta", "constam", "aparece", "aparecem",
+    "surgiu", "surgiram",
     "um", "uma", "nenhum", "nenhuma", "qualquer", "algum", "alguma",
     "alguns", "algumas", "outro", "outra", "outros", "outras", "tipo",
     "forma", "realmente",
@@ -162,15 +185,23 @@ PONTE_DE_NEGACAO = {
     "vestigios", "prova", "provas", "relato", "relatos", "confirmacao",
     "ocorrencia", "ocorrencias",
     # qualificadores/particípios comuns dessas construções
-    "aparente", "aparentes", "concreto", "concreta", "claro", "clara",
+    "aparente", "aparentes", "concreto", "concreta", "concretos", "concretas",
+    "claro", "clara", "recente", "recentes", "consistente", "consistentes",
+    "material", "materiais", "suficiente", "suficientes", "formal", "formais",
+    "objetivo", "objetiva", "robusto", "robusta", "confiavel", "confiaveis",
+    "verificavel", "verificaveis",
     "real", "reais", "encontrado", "encontrada", "identificado",
     "identificada", "detectado", "detectada", "confirmado", "confirmada",
-    "relatado", "relatada",
+    "relatado", "relatada", "localizado", "localizada", "constatado",
+    "constatada", "observado", "observada", "verificado", "verificada",
+    "comprovado", "comprovada", "documentado", "documentada",
+    "registrado", "registrada",
 }
 
 SINAIS_SEGURANCA = [
-    "vazamento", "invasao", "ransomware", "fraude", "dados expostos",
-    "dados de clientes expostos", "phishing", "e mail suspeito", "link suspeito", "link falso", "boleto falso",
+    "vazamento", "invasao", "ransomware", "fraude", "comprometimento", "ataque",
+    "dados expostos", "dados de clientes expostos", "phishing",
+    "e mail suspeito", "link suspeito", "link falso", "boleto falso",
 ]
 
 # Impacto: quantas pessoas/operações foram atingidas.
@@ -219,6 +250,30 @@ SINAIS_ESCALONAMENTO = [
     "operacao parada", "sistema fora do ar", "erro 500 para todos",
     "loja inteira", "pdv indisponivel",
     *FRASES_INDISPONIBILIDADE_GERAL_PDV,
+]
+
+# Política de manutenção: indisponibilidade geral conhecida durante janela
+# programada/autorizada em andamento não vira crise automática (máximo P3,
+# sem escalonamento automático), desde que não haja impacto inesperado.
+# Se a manutenção terminou/atrasou, os PDVs continuam indisponíveis ou
+# ninguém consegue vender, a exceção cai e volta a regra normal (P1/escalar).
+FRASES_MANUTENCAO_AUTORIZADA_EM_ANDAMENTO = [
+    "manutencao programada autorizada em andamento",
+    "manutencao planejada autorizada em andamento",
+    "manutencao autorizada em andamento",
+    "janela de manutencao autorizada em andamento",
+    "janela de manutencao programada autorizada em andamento",
+]
+FRASES_IMPACTO_INESPERADO_MANUTENCAO = [
+    "manutencao terminou", "manutencao acabou", "manutencao atrasou",
+    "mas atrasou", "mas terminou", "mas acabou",
+    "atraso na manutencao", "manutencao atrasada", "apos a manutencao",
+    "depois da manutencao", "continuam indisponiveis", "continua indisponivel",
+    "continuam fora do ar", "continua fora do ar", "seguem indisponiveis",
+    "permanecem indisponiveis", "ninguem consegue vender",
+    "ninguem consegue finalizar", "nao consegue vender", "nao conseguem vender",
+    "sem vender", "impacto inesperado", "fora do previsto",
+    "alem do previsto", "cliente esperando", "fila no caixa",
 ]
 
 # SLA ilustrativo: primeira resposta / solução-alvo. Solução-alvo alinhada à base
@@ -391,11 +446,39 @@ def triar(chamado: Chamado) -> ResultadoTriagem:
     seguranca = _termos_encontrados(texto, SINAIS_SEGURANCA)
     if seguranca and not prioridade.startswith("P1"):
         prioridade = "P2 — Alta"  # risco de segurança nunca fica abaixo de P2
-    sla = SLA_POR_PRIORIDADE[prioridade]
 
     sinais = _termos_encontrados(texto, SINAIS_ESCALONAMENTO)
     sinais += [t for t in seguranca if t not in sinais]
-    escalar = prioridade == "P1 — Crítica" or bool(sinais)
+
+    indisponibilidade_geral = _termos_encontrados(
+        texto, FRASES_INDISPONIBILIDADE_GERAL_PDV
+    )
+    manutencao_autorizada = _termos_encontrados(
+        texto, FRASES_MANUTENCAO_AUTORIZADA_EM_ANDAMENTO
+    )
+    impacto_inesperado = _termos_encontrados(
+        texto, FRASES_IMPACTO_INESPERADO_MANUTENCAO
+    )
+    sinais_conhecidos_pdv = set(FRASES_INDISPONIBILIDADE_GERAL_PDV) | {
+        "todos os caixas", "operacao parada", "sistema fora do ar",
+        "loja inteira", "pdv indisponivel",
+    }
+    sinais_alem_da_manutencao = [
+        sinal for sinal in sinais if sinal not in sinais_conhecidos_pdv
+    ]
+    manutencao_planejada = bool(
+        indisponibilidade_geral
+        and manutencao_autorizada
+        and not impacto_inesperado
+        and not seguranca
+        and not sinais_alem_da_manutencao
+    )
+    if manutencao_planejada:
+        # Janela conhecida e autorizada: acompanhar sem tratar como crise.
+        prioridade = "P3 — Média"
+    sla = SLA_POR_PRIORIDADE[prioridade]
+
+    escalar = (prioridade == "P1 — Crítica" or bool(sinais)) and not manutencao_planejada
     destino = _destino_escalonamento(categoria, texto) if escalar else "Não escalar nesta etapa"
 
     justificativas: list[str] = []
@@ -422,7 +505,15 @@ def triar(chamado: Chamado) -> ResultadoTriagem:
         f"Prioridade {prioridade} (matriz impacto {impacto} × urgência {urgencia}"
         + ("; mínimo P2 por risco de segurança)." if seguranca else ").")
     )
-    if sinais:
+    if manutencao_planejada:
+        justificativas.append(
+            "Política de manutenção: indisponibilidade geral conhecida durante "
+            f"{', '.join(manutencao_autorizada)}, sem impacto inesperado informado; "
+            "prioridade limitada a P3 e sem escalonamento automático. "
+            "Reclassificar para P1 e escalar se a manutenção terminar/atrasar, "
+            "os PDVs continuarem indisponíveis ou ninguém conseguir vender."
+        )
+    elif sinais:
         justificativas.append(f"Sinal de escalonamento: {', '.join(sinais)}.")
     elif escalar:
         justificativas.append("Escalonamento recomendado porque a prioridade calculada é P1.")
@@ -435,7 +526,12 @@ def triar(chamado: Chamado) -> ResultadoTriagem:
         f"Seguir o runbook indicado: {config['runbook']}.",
         "Registrar horário, usuário/estação afetados, mensagem de erro literal e evidências sem dados sensíveis.",
     ]
-    if escalar:
+    if manutencao_planejada:
+        proximos_passos.append(
+            "Confirmar responsável e horário previsto de término da manutenção, "
+            "monitorar a janela e reclassificar/escalar se houver atraso ou impacto inesperado."
+        )
+    elif escalar:
         proximos_passos.append(f"Escalonar para {destino} com resumo, evidências e o que já foi testado.")
     else:
         proximos_passos.append("Se o runbook não resolver ou o impacto crescer, reclassificar e escalar com as evidências.")
