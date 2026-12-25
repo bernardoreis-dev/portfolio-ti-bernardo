@@ -8,6 +8,7 @@ nenhum teste unitário depende de rede.
 from __future__ import annotations
 
 import json
+import math
 import socket
 import time
 import urllib.error
@@ -33,6 +34,19 @@ class InvalidJsonError(ApiError):
     """O corpo da resposta não é JSON válido."""
 
 
+def _reject_non_finite_constant(value: str) -> Any:
+    # O json do Python aceita NaN/Infinity por padrão, mas eles não são
+    # JSON válido (RFC 8259) e quebram consumidores estritos.
+    raise InvalidJsonError(f"Constante JSON não permitida: {value}")
+
+
+def _parse_finite_float(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise InvalidJsonError(f"Número JSON não finito: {value}")
+    return number
+
+
 @dataclass(frozen=True)
 class ApiResponse:
     status: int
@@ -48,7 +62,11 @@ class ApiResponse:
         if not self.body:
             raise InvalidJsonError("Resposta sem corpo; JSON esperado.")
         try:
-            return json.loads(self.body.decode("utf-8"))
+            return json.loads(
+                self.body.decode("utf-8"),
+                parse_constant=_reject_non_finite_constant,
+                parse_float=_parse_finite_float,
+            )
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise InvalidJsonError(f"Corpo não é JSON válido: {exc}") from exc
 

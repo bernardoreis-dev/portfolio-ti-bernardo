@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Optional, Union
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse
 
 from .client import ApiResponse
 
@@ -50,13 +50,32 @@ class RecordedCall:
     headers: Mapping[str, str]
     json_body: Optional[Any]
     timeout: float
+    query: str = ""
+
+
+def _route_key(path_or_url: str) -> str:
+    """Normaliza caminho + query para casar rotas do mock.
+
+    A query faz parte da rota: ``/posts?userId=1`` e ``/posts?userId=2``
+    são rotas diferentes, e rota registrada sem query não casa com uma
+    requisição que traga query. A ordem dos parâmetros não importa
+    (pares repetidos são preservados, só ordenados).
+    """
+    parsed = urlparse(path_or_url)
+    path = parsed.path or "/"
+    pairs = sorted(parse_qsl(parsed.query, keep_blank_values=True))
+    if not pairs:
+        return path
+    return f"{path}?{urlencode(pairs)}"
 
 
 @dataclass
 class MockTransport:
-    """Transporte falso: rotas (método, caminho) -> resposta ou exceção.
+    """Transporte falso: rotas (método, caminho+query) -> resposta ou exceção.
 
-    Rota não registrada responde 404 com corpo vazio, imitando o comportamento
+    A query string distingue rotas (ver ``_route_key``): registre o filtro
+    esperado, ex. ``add("GET", "/posts?userId=1", ...)``. Rota não
+    registrada responde 404 com corpo vazio, imitando o comportamento
     observado na API pública de estudos usada na v1 (Postman).
     """
 
@@ -64,7 +83,7 @@ class MockTransport:
     calls: list[RecordedCall] = field(default_factory=list)
 
     def add(self, method: str, path: str, result: RouteResult) -> "MockTransport":
-        self.routes[(method.upper(), path)] = result
+        self.routes[(method.upper(), _route_key(path))] = result
         return self
 
     def __call__(
@@ -75,11 +94,19 @@ class MockTransport:
         json_body: Optional[Any],
         timeout: float,
     ) -> ApiResponse:
-        path = urlparse(url).path
+        parsed = urlparse(url)
         self.calls.append(
-            RecordedCall(method, url, path, dict(headers), json_body, timeout)
+            RecordedCall(
+                method,
+                url,
+                parsed.path,
+                dict(headers),
+                json_body,
+                timeout,
+                query=parsed.query,
+            )
         )
-        result = self.routes.get((method.upper(), path))
+        result = self.routes.get((method.upper(), _route_key(url)))
         if result is None:
             return json_response(404, {})
         if isinstance(result, BaseException):
