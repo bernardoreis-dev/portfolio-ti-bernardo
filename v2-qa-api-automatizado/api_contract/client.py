@@ -47,6 +47,23 @@ def _parse_finite_float(value: str) -> float:
     return number
 
 
+# Limite defensivo para inteiros JSON. APIs REST normais usam IDs/contadores
+# muito menores; 1.000 dígitos já é folga ampla e evita depender do limite
+# interno de conversão do Python (que vazaria ValueError) ou gastar CPU/memória
+# com um inteiro arbitrariamente gigante vindo da rede.
+MAX_JSON_INTEGER_DIGITS = 1000
+
+
+def _parse_bounded_int(value: str) -> int:
+    digits = value[1:] if value.startswith("-") else value
+    if len(digits) > MAX_JSON_INTEGER_DIGITS:
+        raise InvalidJsonError(
+            "Inteiro JSON excede o limite de "
+            f"{MAX_JSON_INTEGER_DIGITS} dígitos ({len(digits)} recebidos)."
+        )
+    return int(value)
+
+
 @dataclass(frozen=True)
 class ApiResponse:
     status: int
@@ -66,6 +83,7 @@ class ApiResponse:
                 self.body.decode("utf-8"),
                 parse_constant=_reject_non_finite_constant,
                 parse_float=_parse_finite_float,
+                parse_int=_parse_bounded_int,
             )
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise InvalidJsonError(f"Corpo não é JSON válido: {exc}") from exc
