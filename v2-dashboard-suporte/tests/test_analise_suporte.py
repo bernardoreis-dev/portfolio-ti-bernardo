@@ -128,6 +128,16 @@ class TestAnaliseSuporte(unittest.TestCase):
     def test_qualidade_dos_dados_sem_divergencia(self):
         self.assertEqual(self.kpis["qualidade_dos_dados"]["divergencias_campo_sla"], 0)
 
+    def test_sla_recalculado_vence_campo_divergente(self):
+        # Campo diz "Sim", mas 10h > SLA de 8h: não pode entrar no numerador.
+        csv = CABECALHO + "TK-X,2026-01-01,Acesso e senha,Portal,Alta,Resolvido,N1,10,8,Sim,3\n"
+        chamados = analise.carregar_chamados(escrever_csv(self.pasta, csv))
+        kpis = analise.calcular_kpis(chamados)
+        self.assertFalse(chamados[0].dentro_do_sla)
+        self.assertEqual(kpis["geral"]["resolvidos_dentro_do_sla"], 0)
+        self.assertEqual(kpis["geral"]["sla_cumprido_pct"], 0.0)
+        self.assertEqual(kpis["qualidade_dos_dados"]["divergencias_campo_sla"], 1)
+
     def test_insights_tem_evidencia_e_acao(self):
         insights = analise.gerar_insights(self.kpis)
         titulos = [i["titulo"] for i in insights]
