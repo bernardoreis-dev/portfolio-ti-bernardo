@@ -216,6 +216,39 @@ class TestValidacao(unittest.TestCase):
         with self.assertRaises(analise.ErroDeDados):
             analise.carregar_chamados(caminho)
 
+    def _csv_com_campos(self, tempo="2", sla="8", satisfacao="5"):
+        return escrever_csv(
+            self.pasta,
+            CABECALHO
+            + f"TK-1,2026-01-01,Acesso,Portal,Alta,Resolvido,N1,{tempo},{sla},Sim,{satisfacao}\n",
+        )
+
+    def test_tempo_negativo_e_nao_finito_rejeitado(self):
+        for tempo in ("-5", "NaN", "inf", "-inf"):
+            with self.subTest(tempo=tempo):
+                with self.assertRaisesRegex(
+                    analise.ErroDeDados, "linha 2:.*tempo_resolucao_h"
+                ):
+                    analise.carregar_chamados(self._csv_com_campos(tempo=tempo))
+
+    def test_sla_nao_finito_rejeitado(self):
+        for sla in ("NaN", "inf", "-inf"):
+            with self.subTest(sla=sla):
+                with self.assertRaisesRegex(
+                    analise.ErroDeDados, "linha 2: 'sla_h' deve ser número finito"
+                ):
+                    analise.carregar_chamados(self._csv_com_campos(sla=sla))
+
+    def test_satisfacao_fora_do_dominio_rejeitada(self):
+        for satisfacao in ("0", "9", "4.5", "NaN", "inf", "-inf"):
+            with self.subTest(satisfacao=satisfacao):
+                with self.assertRaisesRegex(
+                    analise.ErroDeDados, "linha 2:.*satisfacao"
+                ):
+                    analise.carregar_chamados(
+                        self._csv_com_campos(satisfacao=satisfacao)
+                    )
+
     def test_csv_vazio(self):
         caminho = escrever_csv(self.pasta, CABECALHO)
         with self.assertRaises(analise.ErroDeDados):

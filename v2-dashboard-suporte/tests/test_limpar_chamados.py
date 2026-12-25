@@ -87,6 +87,19 @@ class TestLimpeza(unittest.TestCase):
         self.assertIn("tempo_resolucao_h inválido", rejeitados[0]["motivo"])
         self.assertIn("satisfacao fora de 1-5", rejeitados[1]["motivo"])
 
+    def test_numeros_nao_finitos_rejeitam_sem_derrubar_limpeza(self):
+        for campo in ("sla_h", "tempo_resolucao_h", "satisfacao"):
+            for valor in ("NaN", "inf", "-inf"):
+                with self.subTest(campo=campo, valor=valor):
+                    limpos, rejeitados = limpeza.limpar_linhas([
+                        linha(2, **{campo: valor}),
+                        linha(3, ticket_id="TK-2"),
+                    ])
+                    self.assertEqual([r["ticket_id"] for r in limpos], ["TK-2"])
+                    self.assertEqual(len(rejeitados), 1)
+                    self.assertEqual(rejeitados[0]["linha"], 2)
+                    self.assertIn(campo, rejeitados[0]["motivo"])
+
     def test_valor_fora_do_dominio(self):
         _, rejeitados = limpeza.limpar_linhas([linha(2, prioridade="Urgente")])
         self.assertIn("prioridade fora do domínio", rejeitados[0]["motivo"])
