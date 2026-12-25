@@ -9,6 +9,9 @@ Projetos de estudo com dados sintéticos, mocks e API pública; ferramentas em r
 ### Suporte N1 — [Triagem e runbooks](suporte-saas-runbooks/)
 Simulador Python de triagem por categoria, impacto, urgência, prioridade P1–P4, SLA e escalonamento. São **41 testes**, incluindo regressões de frases reais: phishing/link suspeito escala para Segurança, link legítimo de redefinir senha expirado não escala, “caixa de entrada” é E-mail (não PDV), negação contextual é respeitada, loja inteira sem vender e nenhum caixa finalizando venda viram P1 e empresa inteira sem e-mail tem impacto máximo. Acompanham sete runbooks: login/MFA, sistema lento, API, impressora, rede/Wi-Fi/VPN, PDV/caixa e e-mail/phishing.
 
+### Suporte N1 — [Laboratório GLPI executado](glpi-laboratorio-suporte/)
+GLPI 12.0.3 local em Docker/WSL 2 (só `127.0.0.1`), contas padrão desativadas, fila Suporte N1, categorias e solicitante fictícia. Três chamados executados e fechados em 25/12/2026, cada um com artigo de KB: spooler `Stopped + Disabled` corrigido temporariamente e validado com impressora virtual/PDF; suspeita de DNS investigada com controle negativo e **sem alteração** por falta de evidência; conta fictícia ativa validada por login, sem reset e sem pedir senha. Limitações declaradas: validação da solicitante simulada, sem impressora física, DNS interno ou AD/IdP reais. Detalhes em [`EVIDENCIAS.md`](glpi-laboratorio-suporte/EVIDENCIAS.md).
+
 ### QA — [Testes de contrato de API](v2-qa-api-automatizado/)
 Suíte Python com mocks e plano de testes: **31 testes** de status HTTP, schema/tipos, campos obrigatórios, 404, erro 500, timeout, JSON inválido/estrito e query string no mock, sem depender de rede.
 Versão inicial: [coleção Postman](qa-api-postman/), com oito casos/requisições e observação de melhoria sobre resposta 404 sem corpo padronizado.
