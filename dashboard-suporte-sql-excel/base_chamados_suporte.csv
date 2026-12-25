@@ -1,0 +1,241 @@
+ticket_id,data_abertura,categoria,canal,prioridade,status,equipe,tempo_resolucao_h,sla_h,sla_cumprido,satisfacao
+TK-0001,2026-12-21,Acesso e senha,Portal,Alta,Resolvido,Sistemas,8.1,8,Não,3
+TK-0002,2026-10-12,Sistema lento,E-mail,Média,Resolvido,Sistemas,19.1,24,Sim,4
+TK-0003,2026-12-15,Sistema lento,E-mail,Alta,Em atendimento,Sistemas,,8,Em aberto,
+TK-0004,2026-11-13,Sistema lento,Portal,Baixa,Em atendimento,N1,,48,Em aberto,
+TK-0005,2026-11-18,Acesso e senha,Portal,Alta,Resolvido,Sistemas,9.2,8,Não,3
+TK-0006,2026-11-07,E-mail,E-mail,Média,Aguardando usuário,N1,,24,Em aberto,
+TK-0007,2026-10-06,PDV/Caixa,E-mail,Alta,Escalado,N1,,8,Em aberto,
+TK-0008,2026-11-18,Sistema lento,Telefone,Média,Resolvido,Infraestrutura,2.7,24,Sim,4
+TK-0009,2026-11-04,PDV/Caixa,E-mail,Média,Resolvido,N2,8.8,24,Sim,4
+TK-0010,2026-11-04,Software,Telefone,Média,Resolvido,N1,7.8,24,Sim,4
+TK-0011,2026-10-05,E-mail,Telefone,Média,Resolvido,N2,25.7,24,Não,5
+TK-0012,2026-11-20,Hardware,E-mail,Média,Resolvido,N2,10.1,24,Sim,5
+TK-0013,2026-12-08,Sistema lento,Presencial,Média,Aguardando usuário,Infraestrutura,,24,Em aberto,
+TK-0014,2026-10-29,Software,E-mail,Baixa,Resolvido,N2,31.2,48,Sim,5
+TK-0015,2026-11-24,Rede/Wi-Fi,Presencial,Média,Resolvido,Infraestrutura,0.4,24,Sim,5
+TK-0016,2026-10-02,PDV/Caixa,Telefone,Baixa,Aguardando usuário,Infraestrutura,,48,Em aberto,
+TK-0017,2026-10-15,Sistema lento,E-mail,Baixa,Resolvido,N1,25.4,48,Sim,5
+TK-0018,2026-11-08,Hardware,Telefone,Média,Resolvido,N2,2.2,24,Sim,5
+TK-0019,2026-12-07,Hardware,Telefone,Média,Resolvido,N2,22.4,24,Sim,3
+TK-0020,2026-12-12,Software,Portal,Baixa,Resolvido,N2,40.1,48,Sim,4
+TK-0021,2026-11-30,Software,E-mail,Baixa,Resolvido,Infraestrutura,0.4,48,Sim,4
+TK-0022,2026-12-23,Impressora,E-mail,Alta,Resolvido,N2,0.8,8,Sim,3
+TK-0023,2026-10-03,Rede/Wi-Fi,E-mail,Baixa,Resolvido,N1,51.0,48,Não,5
+TK-0024,2026-11-12,Acesso e senha,E-mail,Baixa,Resolvido,N2,40.1,48,Sim,5
+TK-0025,2026-12-13,Rede/Wi-Fi,Presencial,Baixa,Resolvido,Infraestrutura,23.9,48,Sim,4
+TK-0026,2026-11-29,Hardware,Portal,Baixa,Resolvido,N1,34.0,48,Sim,4
+TK-0027,2026-11-13,E-mail,E-mail,Baixa,Resolvido,Infraestrutura,21.2,48,Sim,4
+TK-0028,2026-10-10,Impressora,Portal,Alta,Resolvido,N1,6.5,8,Sim,5
+TK-0029,2026-10-31,Acesso e senha,Presencial,Média,Resolvido,N1,13.5,24,Sim,5
+TK-0030,2026-11-03,Software,Presencial,Alta,Resolvido,N2,7.8,8,Sim,4
+TK-0031,2026-10-28,Software,Presencial,Média,Resolvido,N2,16.0,24,Sim,3
+TK-0032,2026-12-05,Acesso e senha,E-mail,Baixa,Resolvido,Sistemas,24.3,48,Sim,3
+TK-0033,2026-12-12,Sistema lento,Telefone,Média,Resolvido,Infraestrutura,5.8,24,Sim,4
+TK-0034,2026-11-10,Sistema lento,Telefone,Média,Resolvido,Sistemas,21.7,24,Sim,4
+TK-0035,2026-10-10,Acesso e senha,Telefone,Média,Resolvido,N2,24.8,24,Não,5
+TK-0036,2026-10-09,Hardware,Telefone,Média,Resolvido,N1,22.4,24,Sim,5
+TK-0037,2026-12-10,Sistema lento,E-mail,Média,Escalado,Infraestrutura,,24,Em aberto,
+TK-0038,2026-10-15,Hardware,Telefone,Alta,Resolvido,N2,6.5,8,Sim,5
+TK-0039,2026-11-03,Rede/Wi-Fi,Portal,Baixa,Aguardando usuário,N1,,48,Em aberto,
+TK-0040,2026-12-21,Impressora,E-mail,Baixa,Resolvido,Infraestrutura,41.1,48,Sim,4
+TK-0041,2026-11-26,Rede/Wi-Fi,E-mail,Média,Resolvido,N1,32.2,24,Não,5
+TK-0042,2026-12-14,Rede/Wi-Fi,Telefone,Média,Resolvido,N1,24.3,24,Não,5
+TK-0043,2026-10-27,PDV/Caixa,E-mail,Média,Resolvido,N2,0.4,24,Sim,5
+TK-0044,2026-10-23,Hardware,Telefone,Baixa,Em atendimento,Sistemas,,48,Em aberto,
+TK-0045,2026-11-01,Sistema lento,Portal,Alta,Resolvido,Sistemas,4.1,8,Sim,4
+TK-0046,2026-11-28,Impressora,E-mail,Alta,Aguardando usuário,N1,,8,Em aberto,
+TK-0047,2026-10-25,Impressora,Presencial,Baixa,Resolvido,Infraestrutura,32.2,48,Sim,5
+TK-0048,2026-10-15,Hardware,Telefone,Baixa,Resolvido,N1,14.8,48,Sim,3
+TK-0049,2026-11-25,Impressora,E-mail,Alta,Resolvido,Infraestrutura,8.9,8,Não,3
+TK-0050,2026-11-25,Acesso e senha,E-mail,Alta,Resolvido,Infraestrutura,6.8,8,Sim,4
+TK-0051,2026-11-12,PDV/Caixa,Presencial,Média,Resolvido,Infraestrutura,24.5,24,Não,4
+TK-0052,2026-11-07,Rede/Wi-Fi,Presencial,Baixa,Resolvido,N2,18.5,48,Sim,5
+TK-0053,2026-11-08,Impressora,Telefone,Alta,Resolvido,Sistemas,8.7,8,Não,4
+TK-0054,2026-10-28,Rede/Wi-Fi,E-mail,Alta,Escalado,N1,,8,Em aberto,
+TK-0055,2026-11-06,Rede/Wi-Fi,E-mail,Média,Resolvido,Infraestrutura,31.0,24,Não,4
+TK-0056,2026-10-26,Acesso e senha,Portal,Baixa,Escalado,Sistemas,,48,Em aberto,
+TK-0057,2026-11-23,Hardware,E-mail,Média,Resolvido,N1,9.4,24,Sim,5
+TK-0058,2026-10-14,E-mail,Presencial,Baixa,Em atendimento,N1,,48,Em aberto,
+TK-0059,2026-12-11,Sistema lento,Presencial,Alta,Resolvido,Infraestrutura,9.6,8,Não,5
+TK-0060,2026-11-26,PDV/Caixa,E-mail,Média,Resolvido,Sistemas,21.4,24,Sim,4
+TK-0061,2026-11-01,Hardware,Presencial,Baixa,Em atendimento,N2,,48,Em aberto,
+TK-0062,2026-11-05,Impressora,Telefone,Média,Resolvido,Infraestrutura,6.3,24,Sim,5
+TK-0063,2026-10-11,Acesso e senha,Presencial,Baixa,Resolvido,Infraestrutura,28.4,48,Sim,5
+TK-0064,2026-11-23,Acesso e senha,Portal,Alta,Resolvido,Sistemas,5.6,8,Sim,4
+TK-0065,2026-11-15,Sistema lento,Presencial,Média,Aguardando usuário,N2,,24,Em aberto,
+TK-0066,2026-12-02,Sistema lento,Presencial,Média,Resolvido,N2,9.2,24,Sim,5
+TK-0067,2026-10-17,Software,Portal,Média,Aguardando usuário,N1,,24,Em aberto,
+TK-0068,2026-12-22,Impressora,Telefone,Alta,Resolvido,Sistemas,12.0,8,Não,4
+TK-0069,2026-11-28,Sistema lento,Telefone,Alta,Resolvido,N1,7.1,8,Sim,4
+TK-0070,2026-12-09,Acesso e senha,Portal,Crítica,Resolvido,N1,0.4,4,Sim,5
+TK-0071,2026-11-01,Sistema lento,E-mail,Baixa,Resolvido,Sistemas,47.2,48,Sim,5
+TK-0072,2026-11-17,Acesso e senha,Portal,Média,Em atendimento,N2,,24,Em aberto,
+TK-0073,2026-11-09,Acesso e senha,Presencial,Baixa,Resolvido,Sistemas,47.5,48,Sim,5
+TK-0074,2026-10-26,Acesso e senha,Portal,Média,Resolvido,N1,28.1,24,Não,4
+TK-0075,2026-11-24,PDV/Caixa,Portal,Baixa,Resolvido,Sistemas,47.0,48,Sim,5
+TK-0076,2026-10-14,Impressora,Presencial,Média,Aguardando usuário,N2,,24,Em aberto,
+TK-0077,2026-11-25,Acesso e senha,Presencial,Média,Resolvido,Sistemas,1.3,24,Sim,4
+TK-0078,2026-12-15,Sistema lento,Portal,Alta,Em atendimento,Infraestrutura,,8,Em aberto,
+TK-0079,2026-11-27,Sistema lento,Presencial,Média,Resolvido,Infraestrutura,2.8,24,Sim,3
+TK-0080,2026-11-11,Sistema lento,Telefone,Baixa,Em atendimento,Infraestrutura,,48,Em aberto,
+TK-0081,2026-12-16,PDV/Caixa,Presencial,Baixa,Resolvido,Sistemas,36.6,48,Sim,5
+TK-0082,2026-10-31,PDV/Caixa,Portal,Média,Resolvido,N1,14.8,24,Sim,4
+TK-0083,2026-11-21,PDV/Caixa,Presencial,Média,Resolvido,Infraestrutura,5.3,24,Sim,4
+TK-0084,2026-11-28,Sistema lento,E-mail,Baixa,Resolvido,Infraestrutura,33.4,48,Sim,3
+TK-0085,2026-12-08,Software,Telefone,Média,Resolvido,N1,15.5,24,Sim,5
+TK-0086,2026-11-07,Sistema lento,E-mail,Baixa,Resolvido,Infraestrutura,16.8,48,Sim,3
+TK-0087,2026-10-07,Rede/Wi-Fi,Portal,Média,Resolvido,Infraestrutura,22.9,24,Sim,4
+TK-0088,2026-11-26,Impressora,Presencial,Crítica,Resolvido,N1,1.6,4,Sim,5
+TK-0089,2026-11-21,Rede/Wi-Fi,Telefone,Média,Resolvido,N1,25.3,24,Não,5
+TK-0090,2026-10-16,Rede/Wi-Fi,E-mail,Média,Resolvido,Sistemas,29.1,24,Não,4
+TK-0091,2026-11-26,Sistema lento,Portal,Média,Resolvido,N2,13.2,24,Sim,5
+TK-0092,2026-11-03,PDV/Caixa,Portal,Baixa,Resolvido,N2,27.6,48,Sim,3
+TK-0093,2026-11-27,PDV/Caixa,Presencial,Média,Resolvido,N1,14.3,24,Sim,5
+TK-0094,2026-11-03,E-mail,E-mail,Média,Resolvido,Sistemas,23.0,24,Sim,3
+TK-0095,2026-10-29,PDV/Caixa,Portal,Alta,Em atendimento,N1,,8,Em aberto,
+TK-0096,2026-10-22,E-mail,Telefone,Média,Em atendimento,Sistemas,,24,Em aberto,
+TK-0097,2026-10-16,Rede/Wi-Fi,Presencial,Média,Resolvido,N1,14.5,24,Sim,5
+TK-0098,2026-11-25,PDV/Caixa,E-mail,Média,Resolvido,N1,26.9,24,Não,5
+TK-0099,2026-11-04,Rede/Wi-Fi,Telefone,Alta,Resolvido,N2,2.9,8,Sim,5
+TK-0100,2026-11-25,PDV/Caixa,Telefone,Média,Resolvido,Sistemas,14.9,24,Sim,4
+TK-0101,2026-10-14,Hardware,Portal,Média,Resolvido,Sistemas,11.0,24,Sim,3
+TK-0102,2026-11-02,Sistema lento,Portal,Crítica,Resolvido,Sistemas,6.9,4,Não,4
+TK-0103,2026-10-25,Rede/Wi-Fi,Telefone,Média,Resolvido,N2,13.3,24,Sim,5
+TK-0104,2026-11-26,Hardware,E-mail,Média,Resolvido,N2,17.0,24,Sim,4
+TK-0105,2026-10-02,Rede/Wi-Fi,Portal,Baixa,Escalado,Sistemas,,48,Em aberto,
+TK-0106,2026-10-16,PDV/Caixa,Telefone,Baixa,Escalado,Infraestrutura,,48,Em aberto,
+TK-0107,2026-11-23,Hardware,E-mail,Crítica,Resolvido,N1,1.5,4,Sim,4
+TK-0108,2026-11-23,Sistema lento,Portal,Alta,Resolvido,Infraestrutura,5.8,8,Sim,5
+TK-0109,2026-12-15,Rede/Wi-Fi,Presencial,Média,Aguardando usuário,Sistemas,,24,Em aberto,
+TK-0110,2026-11-14,Sistema lento,E-mail,Alta,Resolvido,Sistemas,14.1,8,Não,4
+TK-0111,2026-11-22,Acesso e senha,Presencial,Alta,Resolvido,Sistemas,3.8,8,Sim,5
+TK-0112,2026-12-23,Software,Portal,Média,Resolvido,Sistemas,4.2,24,Sim,3
+TK-0113,2026-11-28,Acesso e senha,E-mail,Baixa,Aguardando usuário,N1,,48,Em aberto,
+TK-0114,2026-11-30,E-mail,Presencial,Baixa,Resolvido,N1,29.7,48,Sim,5
+TK-0115,2026-12-08,Impressora,Portal,Média,Resolvido,N1,17.1,24,Sim,4
+TK-0116,2026-11-06,Software,Portal,Alta,Resolvido,N1,0.4,8,Sim,4
+TK-0117,2026-11-08,Hardware,Telefone,Baixa,Em atendimento,Infraestrutura,,48,Em aberto,
+TK-0118,2026-11-17,Impressora,E-mail,Baixa,Resolvido,N1,25.7,48,Sim,5
+TK-0119,2026-11-18,PDV/Caixa,E-mail,Baixa,Aguardando usuário,N2,,48,Em aberto,
+TK-0120,2026-11-29,PDV/Caixa,Presencial,Média,Resolvido,Infraestrutura,11.0,24,Sim,5
+TK-0121,2026-10-21,Acesso e senha,Telefone,Crítica,Escalado,Sistemas,,4,Em aberto,
+TK-0122,2026-11-02,Impressora,Presencial,Média,Escalado,N1,,24,Em aberto,
+TK-0123,2026-10-31,Impressora,Presencial,Média,Resolvido,Infraestrutura,15.4,24,Sim,3
+TK-0124,2026-10-07,Hardware,Telefone,Alta,Em atendimento,N2,,8,Em aberto,
+TK-0125,2026-12-17,E-mail,Telefone,Baixa,Resolvido,N2,26.7,48,Sim,5
+TK-0126,2026-12-20,PDV/Caixa,Portal,Média,Resolvido,Infraestrutura,3.5,24,Sim,4
+TK-0127,2026-11-23,Acesso e senha,Telefone,Baixa,Resolvido,Infraestrutura,17.2,48,Sim,5
+TK-0128,2026-11-02,Hardware,Telefone,Crítica,Escalado,Infraestrutura,,4,Em aberto,
+TK-0129,2026-10-15,Rede/Wi-Fi,E-mail,Baixa,Em atendimento,Sistemas,,48,Em aberto,
+TK-0130,2026-12-11,Impressora,Telefone,Alta,Resolvido,Sistemas,2.9,8,Sim,5
+TK-0131,2026-11-17,Acesso e senha,Telefone,Baixa,Resolvido,N2,25.9,48,Sim,5
+TK-0132,2026-12-21,E-mail,Portal,Alta,Resolvido,Infraestrutura,5.2,8,Sim,5
+TK-0133,2026-10-15,Acesso e senha,Presencial,Alta,Resolvido,Infraestrutura,8.2,8,Não,5
+TK-0134,2026-12-09,Impressora,Presencial,Alta,Resolvido,Sistemas,5.5,8,Sim,5
+TK-0135,2026-11-05,Acesso e senha,E-mail,Média,Resolvido,Infraestrutura,18.0,24,Sim,3
+TK-0136,2026-11-17,Rede/Wi-Fi,Portal,Crítica,Resolvido,Sistemas,2.1,4,Sim,3
+TK-0137,2026-10-28,PDV/Caixa,Telefone,Média,Resolvido,N2,19.4,24,Sim,5
+TK-0138,2026-12-12,Sistema lento,E-mail,Alta,Resolvido,Infraestrutura,1.0,8,Sim,5
+TK-0139,2026-12-16,Acesso e senha,E-mail,Alta,Resolvido,Infraestrutura,3.4,8,Sim,5
+TK-0140,2026-10-15,PDV/Caixa,Telefone,Baixa,Resolvido,N1,33.0,48,Sim,4
+TK-0141,2026-10-07,Acesso e senha,Portal,Média,Resolvido,Sistemas,9.7,24,Sim,4
+TK-0142,2026-11-16,Rede/Wi-Fi,Telefone,Baixa,Resolvido,Sistemas,34.6,48,Sim,5
+TK-0143,2026-10-04,Acesso e senha,Portal,Média,Resolvido,Sistemas,15.1,24,Sim,5
+TK-0144,2026-11-26,Acesso e senha,Telefone,Baixa,Resolvido,Sistemas,42.1,48,Sim,5
+TK-0145,2026-12-07,Sistema lento,Portal,Média,Resolvido,N2,18.8,24,Sim,4
+TK-0146,2026-10-30,Impressora,Telefone,Alta,Resolvido,Infraestrutura,6.6,8,Sim,4
+TK-0147,2026-10-20,PDV/Caixa,Portal,Média,Resolvido,N1,8.4,24,Sim,4
+TK-0148,2026-11-17,E-mail,Portal,Média,Resolvido,Sistemas,8.7,24,Sim,4
+TK-0149,2026-11-24,Hardware,Telefone,Média,Escalado,Infraestrutura,,24,Em aberto,
+TK-0150,2026-10-14,Rede/Wi-Fi,E-mail,Baixa,Resolvido,N1,24.4,48,Sim,4
+TK-0151,2026-12-11,Impressora,Portal,Alta,Resolvido,Infraestrutura,9.6,8,Não,3
+TK-0152,2026-11-04,PDV/Caixa,Portal,Média,Resolvido,N2,0.4,24,Sim,5
+TK-0153,2026-12-12,PDV/Caixa,Portal,Baixa,Em atendimento,N1,,48,Em aberto,
+TK-0154,2026-12-07,Sistema lento,Portal,Média,Resolvido,N1,6.4,24,Sim,4
+TK-0155,2026-12-19,Acesso e senha,Presencial,Baixa,Resolvido,Sistemas,49.2,48,Não,5
+TK-0156,2026-11-23,Sistema lento,Presencial,Alta,Resolvido,Infraestrutura,4.2,8,Sim,3
+TK-0157,2026-11-20,Software,E-mail,Baixa,Resolvido,N2,35.7,48,Sim,5
+TK-0158,2026-11-07,Sistema lento,E-mail,Baixa,Em atendimento,N2,,48,Em aberto,
+TK-0159,2026-11-18,Rede/Wi-Fi,Presencial,Baixa,Resolvido,N1,22.4,48,Sim,4
+TK-0160,2026-11-28,Software,Presencial,Alta,Resolvido,Sistemas,3.9,8,Sim,4
+TK-0161,2026-11-21,Acesso e senha,Presencial,Média,Em atendimento,Infraestrutura,,24,Em aberto,
+TK-0162,2026-10-12,Impressora,Telefone,Baixa,Resolvido,Infraestrutura,24.6,48,Sim,4
+TK-0163,2026-10-22,Acesso e senha,E-mail,Média,Resolvido,Infraestrutura,18.1,24,Sim,4
+TK-0164,2026-12-22,E-mail,Portal,Baixa,Resolvido,N2,37.3,48,Sim,5
+TK-0165,2026-12-20,Rede/Wi-Fi,Presencial,Alta,Em atendimento,Infraestrutura,,8,Em aberto,
+TK-0166,2026-12-20,Sistema lento,Telefone,Média,Resolvido,Infraestrutura,27.3,24,Não,5
+TK-0167,2026-11-15,Rede/Wi-Fi,Portal,Média,Resolvido,N1,31.6,24,Não,5
+TK-0168,2026-12-04,Impressora,Portal,Média,Escalado,Sistemas,,24,Em aberto,
+TK-0169,2026-12-13,PDV/Caixa,E-mail,Média,Resolvido,N1,21.8,24,Sim,4
+TK-0170,2026-11-13,Software,Presencial,Baixa,Resolvido,N2,55.1,48,Não,4
+TK-0171,2026-11-06,Impressora,Portal,Alta,Resolvido,Infraestrutura,8.5,8,Não,3
+TK-0172,2026-10-13,Rede/Wi-Fi,E-mail,Média,Resolvido,Infraestrutura,29.5,24,Não,3
+TK-0173,2026-10-19,Hardware,Presencial,Média,Resolvido,N2,0.4,24,Sim,5
+TK-0174,2026-10-11,Sistema lento,E-mail,Média,Em atendimento,N1,,24,Em aberto,
+TK-0175,2026-12-22,PDV/Caixa,Telefone,Média,Resolvido,Sistemas,8.2,24,Sim,4
+TK-0176,2026-10-18,Acesso e senha,Portal,Média,Em atendimento,Infraestrutura,,24,Em aberto,
+TK-0177,2026-12-19,Acesso e senha,E-mail,Média,Resolvido,Sistemas,36.2,24,Não,3
+TK-0178,2026-11-16,PDV/Caixa,Presencial,Baixa,Resolvido,N2,24.0,48,Sim,5
+TK-0179,2026-11-09,Software,E-mail,Alta,Aguardando usuário,Infraestrutura,,8,Em aberto,
+TK-0180,2026-12-13,Software,Presencial,Média,Resolvido,Sistemas,30.3,24,Não,5
+TK-0181,2026-10-26,E-mail,Portal,Baixa,Resolvido,N1,8.8,48,Sim,4
+TK-0182,2026-10-21,Sistema lento,Presencial,Alta,Resolvido,N1,0.9,8,Sim,5
+TK-0183,2026-10-29,E-mail,Presencial,Alta,Escalado,N1,,8,Em aberto,
+TK-0184,2026-11-20,Rede/Wi-Fi,Telefone,Baixa,Escalado,N2,,48,Em aberto,
+TK-0185,2026-10-04,Sistema lento,Portal,Baixa,Resolvido,Infraestrutura,25.3,48,Sim,5
+TK-0186,2026-11-30,PDV/Caixa,Presencial,Baixa,Resolvido,N1,38.0,48,Sim,5
+TK-0187,2026-10-03,Sistema lento,Portal,Alta,Resolvido,Infraestrutura,6.3,8,Sim,4
+TK-0188,2026-10-16,Acesso e senha,Presencial,Média,Em atendimento,N1,,24,Em aberto,
+TK-0189,2026-10-15,Hardware,E-mail,Média,Resolvido,N2,5.3,24,Sim,4
+TK-0190,2026-10-01,PDV/Caixa,Telefone,Baixa,Resolvido,N1,26.4,48,Sim,5
+TK-0191,2026-12-09,Rede/Wi-Fi,Presencial,Crítica,Resolvido,Sistemas,2.4,4,Sim,3
+TK-0192,2026-11-19,Software,Portal,Baixa,Resolvido,Infraestrutura,33.6,48,Sim,4
+TK-0193,2026-11-15,Rede/Wi-Fi,Presencial,Alta,Resolvido,Sistemas,3.6,8,Sim,5
+TK-0194,2026-10-18,Acesso e senha,E-mail,Alta,Resolvido,N1,6.7,8,Sim,4
+TK-0195,2026-11-09,Rede/Wi-Fi,Telefone,Crítica,Resolvido,N1,3.5,4,Sim,5
+TK-0196,2026-10-25,Sistema lento,Telefone,Alta,Resolvido,Sistemas,5.3,8,Sim,5
+TK-0197,2026-11-26,Hardware,Presencial,Média,Escalado,Sistemas,,24,Em aberto,
+TK-0198,2026-11-17,Software,Presencial,Média,Em atendimento,N1,,24,Em aberto,
+TK-0199,2026-11-25,PDV/Caixa,Telefone,Alta,Resolvido,N1,4.4,8,Sim,3
+TK-0200,2026-11-07,Sistema lento,Portal,Média,Resolvido,Infraestrutura,13.0,24,Sim,5
+TK-0201,2026-11-25,Sistema lento,Portal,Crítica,Escalado,Sistemas,,4,Em aberto,
+TK-0202,2026-11-16,Rede/Wi-Fi,Portal,Alta,Resolvido,N2,3.7,8,Sim,5
+TK-0203,2026-11-26,Acesso e senha,Telefone,Baixa,Em atendimento,Infraestrutura,,48,Em aberto,
+TK-0204,2026-11-19,Software,Presencial,Baixa,Resolvido,N1,14.9,48,Sim,5
+TK-0205,2026-12-07,Impressora,Portal,Média,Resolvido,N1,18.6,24,Sim,5
+TK-0206,2026-12-03,Rede/Wi-Fi,E-mail,Alta,Resolvido,Infraestrutura,7.9,8,Sim,5
+TK-0207,2026-12-02,Sistema lento,E-mail,Baixa,Resolvido,Sistemas,4.6,48,Sim,5
+TK-0208,2026-11-10,PDV/Caixa,E-mail,Média,Resolvido,N2,14.1,24,Sim,5
+TK-0209,2026-12-05,Sistema lento,E-mail,Crítica,Em atendimento,Sistemas,,4,Em aberto,
+TK-0210,2026-10-04,Impressora,E-mail,Média,Resolvido,N1,23.2,24,Sim,3
+TK-0211,2026-11-20,Software,Portal,Média,Resolvido,N2,18.0,24,Sim,5
+TK-0212,2026-12-22,Acesso e senha,E-mail,Média,Resolvido,N2,0.4,24,Sim,5
+TK-0213,2026-10-17,Impressora,E-mail,Alta,Resolvido,N2,8.6,8,Não,4
+TK-0214,2026-10-29,Impressora,Portal,Crítica,Aguardando usuário,Infraestrutura,,4,Em aberto,
+TK-0215,2026-10-26,PDV/Caixa,Telefone,Média,Resolvido,N1,19.6,24,Sim,5
+TK-0216,2026-10-22,Rede/Wi-Fi,Telefone,Média,Resolvido,N1,2.5,24,Sim,5
+TK-0217,2026-10-04,Acesso e senha,Telefone,Crítica,Em atendimento,N2,,4,Em aberto,
+TK-0218,2026-12-13,Impressora,Telefone,Média,Resolvido,Infraestrutura,2.6,24,Sim,4
+TK-0219,2026-11-21,Sistema lento,E-mail,Baixa,Resolvido,Infraestrutura,12.4,48,Sim,5
+TK-0220,2026-11-10,Hardware,Telefone,Média,Escalado,Sistemas,,24,Em aberto,
+TK-0221,2026-10-17,E-mail,E-mail,Média,Resolvido,Sistemas,19.8,24,Sim,4
+TK-0222,2026-11-27,Sistema lento,E-mail,Baixa,Resolvido,N2,13.0,48,Sim,5
+TK-0223,2026-12-13,PDV/Caixa,Presencial,Baixa,Resolvido,Sistemas,45.2,48,Sim,5
+TK-0224,2026-12-03,Acesso e senha,Telefone,Crítica,Resolvido,N1,4.1,4,Não,3
+TK-0225,2026-12-03,Rede/Wi-Fi,Telefone,Alta,Resolvido,N1,6.4,8,Sim,5
+TK-0226,2026-11-25,Acesso e senha,Portal,Baixa,Resolvido,N2,25.9,48,Sim,4
+TK-0227,2026-11-06,Acesso e senha,Telefone,Média,Em atendimento,N1,,24,Em aberto,
+TK-0228,2026-10-17,Software,Telefone,Média,Em atendimento,Infraestrutura,,24,Em aberto,
+TK-0229,2026-10-19,Sistema lento,Portal,Média,Resolvido,N1,17.5,24,Sim,4
+TK-0230,2026-11-12,E-mail,Telefone,Média,Resolvido,N2,19.8,24,Sim,4
+TK-0231,2026-12-18,PDV/Caixa,Presencial,Média,Resolvido,Infraestrutura,13.0,24,Sim,4
+TK-0232,2026-10-03,Impressora,Telefone,Média,Escalado,N1,,24,Em aberto,
+TK-0233,2026-12-16,Rede/Wi-Fi,E-mail,Crítica,Em atendimento,N1,,4,Em aberto,
+TK-0234,2026-12-14,Rede/Wi-Fi,Presencial,Média,Em atendimento,N2,,24,Em aberto,
+TK-0235,2026-11-01,Acesso e senha,E-mail,Crítica,Resolvido,Sistemas,4.4,4,Não,5
+TK-0236,2026-11-22,Rede/Wi-Fi,Portal,Média,Resolvido,N2,16.9,24,Sim,5
+TK-0237,2026-12-11,Sistema lento,Telefone,Média,Resolvido,Infraestrutura,13.9,24,Sim,5
+TK-0238,2026-12-22,E-mail,E-mail,Baixa,Resolvido,Infraestrutura,39.4,48,Sim,5
+TK-0239,2026-10-29,Software,E-mail,Crítica,Em atendimento,Sistemas,,4,Em aberto,
+TK-0240,2026-11-10,Rede/Wi-Fi,Telefone,Média,Escalado,Infraestrutura,,24,Em aberto,
