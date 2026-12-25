@@ -192,6 +192,115 @@ class TestIndisponibilidadeGeralPdv(unittest.TestCase):
         self.assertFalse(r.escalar)
 
 
+class TestNegacaoSegurancaComIntermediarias(unittest.TestCase):
+    def test_ausencia_de_evidencia_com_qualificador_nao_escala(self):
+        for texto in (
+            "Não existe suspeita concreta de ransomware.",
+            "Não há relato recente de invasão.",
+            "Não há qualquer indício consistente de fraude.",
+            "Não foi encontrada evidência material de vazamento.",
+            "Não há prova suficiente de comprometimento.",
+            "Não existe registro formal de ataque.",
+            "Não há sinal concreto de ransomware.",
+        ):
+            with self.subTest(texto=texto):
+                r = _triar(texto)
+                self.assertEqual(r.prioridade, "P4 — Baixa")
+                self.assertFalse(r.escalar)
+                self.assertNotIn("Segurança", r.destino_escalonamento)
+
+    def test_ponte_longa_nao_apaga_afirmativa(self):
+        for texto in (
+            "Sem dúvida houve fraude.",
+            "Não há evidência, mas houve invasão.",
+            "Não existe suspeita concreta de ransomware, mas houve comprometimento.",
+        ):
+            with self.subTest(texto=texto):
+                r = _triar(texto)
+                self.assertTrue(r.escalar)
+                self.assertIn("Segurança", r.destino_escalonamento)
+
+    def test_comprometimento_e_ataque_afirmados_escalam(self):
+        for texto in ("Houve comprometimento de conta.", "Sofremos um ataque."):
+            with self.subTest(texto=texto):
+                r = _triar(texto)
+                self.assertEqual(r.prioridade, "P2 — Alta")
+                self.assertTrue(r.escalar)
+                self.assertIn("Segurança", r.destino_escalonamento)
+
+
+class TestSinonimosIndisponibilidadeGeral(unittest.TestCase):
+    def _assert_p1_pdv(self, texto):
+        r = _triar(texto)
+        self.assertEqual(r.categoria, "PDV/Caixa")
+        self.assertEqual(r.impacto, 3)
+        self.assertEqual(r.urgencia, 3)
+        self.assertEqual(r.prioridade, "P1 — Crítica")
+        self.assertTrue(r.escalar)
+        self.assertIn("Operação/PDV", r.destino_escalonamento)
+
+    def test_pontos_de_venda_e_caixa_operacional(self):
+        for texto in (
+            "Todos os pontos de venda estão indisponíveis.",
+            "Nenhum caixa está operacional.",
+            "Todos os terminais de caixa estão fora do ar.",
+            "Nenhum PDV está operacional.",
+            "Ninguém consegue finalizar vendas.",
+        ):
+            with self.subTest(texto=texto):
+                self._assert_p1_pdv(texto)
+
+    def test_manutencao_terminada_com_pdvs_indisponiveis_e_p1(self):
+        self._assert_p1_pdv(
+            "Manutenção programada terminou, mas todos os PDVs continuam "
+            "indisponíveis e ninguém consegue vender."
+        )
+
+    def test_caso_individual_e_negacao_de_abrangencia_preservados(self):
+        r = _triar("Um caixa fora do ar, os outros vendem.")
+        self.assertEqual(r.impacto, 1)
+        self.assertFalse(r.escalar)
+
+        r = _triar("Não são todos os caixas fora do ar, só um.")
+        self.assertEqual(r.impacto, 1)
+        self.assertFalse(r.escalar)
+
+
+class TestPoliticaManutencaoProgramada(unittest.TestCase):
+    def test_manutencao_autorizada_em_andamento_limita_a_p3_sem_escalar(self):
+        r = _triar(
+            "Todos os PDVs indisponíveis; manutenção programada autorizada "
+            "em andamento."
+        )
+        self.assertEqual(r.categoria, "PDV/Caixa")
+        self.assertEqual(r.impacto, 3)
+        self.assertEqual(r.prioridade, "P3 — Média")
+        self.assertFalse(r.escalar)
+        self.assertTrue(
+            any("Política de manutenção" in j for j in r.justificativas)
+        )
+
+    def test_atraso_ou_ninguem_vende_derruba_excecao_da_manutencao(self):
+        for texto in (
+            "Todos os PDVs indisponíveis; manutenção programada autorizada "
+            "em andamento, mas atrasou.",
+            "Todos os PDVs indisponíveis; manutenção programada autorizada "
+            "em andamento, mas ninguém consegue vender.",
+            "Todos os PDVs continuam indisponíveis após a manutenção "
+            "programada autorizada.",
+        ):
+            with self.subTest(texto=texto):
+                r = _triar(texto)
+                self.assertEqual(r.prioridade, "P1 — Crítica")
+                self.assertTrue(r.escalar)
+                self.assertIn("Operação/PDV", r.destino_escalonamento)
+
+    def test_manutencao_sem_autorizacao_em_andamento_nao_limita(self):
+        r = _triar("Todos os PDVs indisponíveis; manutenção programada para amanhã.")
+        self.assertEqual(r.prioridade, "P1 — Crítica")
+        self.assertTrue(r.escalar)
+
+
 class TestAcessoVocabulario(unittest.TestCase):
     def test_usuario_invalido_e_acesso_com_runbook_01(self):
         for texto in (
