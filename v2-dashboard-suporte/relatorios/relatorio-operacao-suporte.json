@@ -3,7 +3,9 @@
     "periodo": {
       "inicio": "2026-10-01",
       "fim": "2026-12-23",
-      "referencia_backlog": "2026-12-23"
+      "referencia_backlog": "2026-12-23",
+      "ultimo_mes": "2026-12",
+      "ultimo_mes_parcial": true
     },
     "geral": {
       "total_chamados": 240,
@@ -14,7 +16,12 @@
       "tempo_mediano_resolucao_h": 14.2,
       "tempo_p90_resolucao_h": 34.06,
       "sla_cumprido_pct": 82.2,
+      "resolvidos_dentro_do_sla": 148,
       "resolvidos_fora_do_sla": 32,
+      "abertos_vencidos_sla": 60,
+      "abertos_dentro_do_prazo_sla": 0,
+      "denominador_sla_operacional": 240,
+      "sla_operacional_pct": 61.7,
       "satisfacao_media": 4.35,
       "satisfacao_notas_4_ou_5_pct": 85.0,
       "satisfacao_dentro_do_sla": 4.39,
@@ -34,7 +41,9 @@
       },
       "idade_media_dias": 45.13,
       "idade_maxima_dias": 82,
-      "abertos_ha_mais_de_30_dias": 43
+      "abertos_ha_mais_de_30_dias": 43,
+      "abertos_vencidos_sla": 60,
+      "abertos_dentro_do_prazo_sla": 0
     },
     "qualidade_dos_dados": {
       "divergencias_campo_sla": 0,
@@ -261,6 +270,11 @@
   },
   "insights": [
     {
+      "titulo": "SLA dos resolvidos esconde a fila vencida",
+      "evidencia": "O SLA dos resolvidos é 82,2% (148/180), mas há 60 chamados abertos já vencidos na referência 2026-12-23. Incluindo-os, o SLA operacional cai para 61,7% (148/240).",
+      "acao": "Reportar os dois indicadores juntos e tratar aberto vencido como SLA já estourado na gestão diária da fila, não como problema futuro."
+    },
+    {
       "titulo": "Demanda concentrada em poucas categorias",
       "evidencia": "Sistema lento (43) e Acesso e senha (40) somam 83 de 240 chamados (34,6%).",
       "acao": "Atacar a causa raiz dessas duas categorias (base de conhecimento, autoatendimento e checklist de triagem) reduz mais volume do que melhorias genéricas na operação inteira."
@@ -306,7 +320,7 @@
     "Registrar motivo de espera em todo chamado parado (usuário, fornecedor, aprovação) para separar atraso da equipe de atraso externo na próxima análise.",
     "Publicar roteiros curtos de primeiro atendimento para as categorias de maior volume e medir se o volume repetido cai no mês seguinte.",
     "Zerar ou decidir todos os chamados abertos há mais de 30 dias em um mutirão com prazo e dono por chamado.",
-    "Implantar alertas em 50% e 80% do SLA para prioridades Crítica e Alta, com escalonamento automático ao vencer 80% sem primeira resposta.",
+    "Implantar alertas em 50% e 80% do SLA para prioridades Crítica e Alta, com escalonamento automático ao vencer 80% sem resolução ou registro de andamento. A base não mede primeira resposta, portanto esse indicador precisa ser coletado antes de virar meta.",
     "Repetir esta análise a cada fechamento de mês com a mesma base de cálculo, comparando taxa de resolução, SLA por prioridade e idade do backlog."
   ]
 }
