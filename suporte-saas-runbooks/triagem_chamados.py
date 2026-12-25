@@ -53,6 +53,15 @@ CATEGORIAS: dict[str, dict[str, object]] = {
         "fila": "Suporte N1 — Integrações",
         "runbook": "runbooks/03-erro-api-integracao.md",
     },
+    "E-mail": {
+        "termos": [
+            "e mail", "email", "caixa de entrada", "caixa de e mail", "caixa de email",
+            "nao recebe mensagens", "nao envia mensagens", "bounce", "spam",
+            "outlook", "webmail", "mensagem devolvida", "cota da caixa",
+        ],
+        "fila": "Suporte N1 — E-mail",
+        "runbook": "runbooks/07-email.md",
+    },
     "Acesso e senha": {
         "termos": [
             "senha", "login", "logar", "acesso negado", "usuario bloqueado",
@@ -94,12 +103,23 @@ CATEGORIAS: dict[str, dict[str, object]] = {
     },
 }
 
+# Removidas antes da comparação: contêm um termo, mas significam outra coisa.
+EXPRESSOES_IGNORADAS = [
+    "nao e urgente", "nao urgente",
+]
+
+SINAIS_SEGURANCA = [
+    "vazamento", "invasao", "ransomware", "fraude", "dados expostos",
+    "dados de clientes expostos", "phishing", "e mail suspeito", "link suspeito", "link falso", "boleto falso",
+]
+
 # Impacto: quantas pessoas/operações foram atingidas.
 IMPACTO_TERMOS: dict[int, list[str]] = {
     3: [
         "todos", "toda a loja", "toda a empresa", "operacao parada",
         "ninguem consegue", "todos os caixas", "sistema fora do ar",
         "indisponivel para todos", "filial inteira", "sem vender",
+        "ninguem na empresa",
     ],
     2: [
         "equipe", "setor", "alguns usuarios", "varios usuarios", "loja",
@@ -135,12 +155,13 @@ SINAIS_ESCALONAMENTO = [
     "operacao parada", "sistema fora do ar", "erro 500 para todos",
 ]
 
-# SLA apenas ilustrativo para o simulador: primeira resposta / solução-alvo.
+# SLA ilustrativo: primeira resposta / solução-alvo. Solução-alvo alinhada à base
+# do dashboard (Crítica 4h, Alta 8h, Média 24h, Baixa/P4 48h).
 SLA_POR_PRIORIDADE: dict[str, dict[str, object]] = {
     "P1 — Crítica": {"primeira_resposta_h": 0.5, "solucao_alvo_h": 4},
     "P2 — Alta": {"primeira_resposta_h": 2, "solucao_alvo_h": 8},
     "P3 — Média": {"primeira_resposta_h": 8, "solucao_alvo_h": 24},
-    "P4 — Baixa": {"primeira_resposta_h": 24, "solucao_alvo_h": 72},
+    "P4 — Baixa": {"primeira_resposta_h": 24, "solucao_alvo_h": 48},
 }
 
 
@@ -171,18 +192,11 @@ class ResultadoTriagem:
 
 
 def _termos_encontrados(texto_normalizado: str, termos: Iterable[str]) -> list[str]:
-    encontrados: list[str] = []
+    # Só palavra/expressão inteira: "rede" não pode casar com "redefinir".
     texto_com_limites = f" {texto_normalizado} "
-    for termo in termos:
-        termo_norm = normalizar(termo)
-        # Termos curtos (ex.: api, pdv, mfa) exigem palavra inteira para
-        # evitar falso positivo dentro de outra palavra.
-        if len(termo_norm) <= 3:
-            if f" {termo_norm} " in texto_com_limites:
-                encontrados.append(termo)
-        elif termo_norm in texto_normalizado:
-            encontrados.append(termo)
-    return encontrados
+    for expressao in EXPRESSOES_IGNORADAS:
+        texto_com_limites = texto_com_limites.replace(f" {expressao} ", " | ")
+    return [t for t in termos if f" {normalizar(t)} " in texto_com_limites]
 
 
 def classificar_categoria(texto: str) -> tuple[str, list[str]]:
@@ -230,9 +244,7 @@ def definir_prioridade(impacto: int, urgencia: int) -> str:
 
 
 def _destino_escalonamento(categoria: str, texto_norm: str) -> str:
-    if any(termo in texto_norm for termo in [
-        "vazamento", "invasao", "ransomware", "fraude", "dados expostos",
-    ]):
+    if _termos_encontrados(texto_norm, SINAIS_SEGURANCA):
         return "Segurança da Informação + N2 (imediato)"
     if categoria == "API/Integração":
         return "N2 — Integrações/Engenharia"
@@ -251,9 +263,13 @@ def triar(chamado: Chamado) -> ResultadoTriagem:
     impacto, termos_impacto = pontuar_dimensao(texto, IMPACTO_TERMOS, padrao=1)
     urgencia, termos_urgencia = pontuar_dimensao(texto, URGENCIA_TERMOS, padrao=1)
     prioridade = definir_prioridade(impacto, urgencia)
+    seguranca = _termos_encontrados(texto_norm, SINAIS_SEGURANCA)
+    if seguranca and not prioridade.startswith("P1"):
+        prioridade = "P2 — Alta"  # risco de segurança nunca fica abaixo de P2
     sla = SLA_POR_PRIORIDADE[prioridade]
 
     sinais = _termos_encontrados(texto_norm, SINAIS_ESCALONAMENTO)
+    sinais += [t for t in seguranca if t not in sinais]
     escalar = prioridade == "P1 — Crítica" or bool(sinais)
     destino = _destino_escalonamento(categoria, texto_norm) if escalar else "Não escalar nesta etapa"
 
@@ -278,7 +294,8 @@ def triar(chamado: Chamado) -> ResultadoTriagem:
         justificativas.append("Urgência 1/3 por padrão: prazo/bloqueio não informado; confirmar com o solicitante.")
 
     justificativas.append(
-        f"Prioridade {prioridade} pela matriz impacto {impacto} × urgência {urgencia}."
+        f"Prioridade {prioridade} (matriz impacto {impacto} × urgência {urgencia}"
+        + ("; mínimo P2 por risco de segurança)." if seguranca else ").")
     )
     if sinais:
         justificativas.append(f"Sinal de escalonamento: {', '.join(sinais)}.")

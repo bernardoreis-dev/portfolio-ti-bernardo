@@ -17,7 +17,7 @@ Um simulador de linha de comando, somente com a biblioteca padrão do Python, qu
 - justificativas auditáveis com os termos encontrados;
 - próximos passos seguros para o analista N1.
 
-Também acompanha uma base com **12 chamados sintéticos** e **6 runbooks** curtos para situações frequentes de suporte SaaS/Service Desk N1.
+Também acompanha uma base com **12 chamados sintéticos** e **7 runbooks** curtos para situações frequentes de suporte SaaS/Service Desk N1.
 
 ## Como executar
 
@@ -45,7 +45,7 @@ python3 triagem_chamados.py --json
 python3 -m unittest discover -s tests -v
 ```
 
-Os testes cobrem normalização de acentos, classificação das seis categorias, matriz de prioridade, SLA de chamado crítico, escalonamento por segurança, justificativas e integridade da base sintética.
+Os **17 testes** cobrem normalização de acentos, classificação das categorias, incluindo E-mail com runbook próprio, matriz de prioridade, SLA de chamado crítico, escalonamento por segurança, justificativas, integridade da base sintética e regressões de frases reais: phishing clicado escala para Segurança, “caixa de entrada” não é PDV, palavra dentro de outra não conta (“shopping”/“redefinir” não são rede), negação de urgência é respeitada e empresa inteira sem e-mail tem impacto máximo.
 
 ## Método
 
@@ -68,6 +68,7 @@ Os testes cobrem normalização de acentos, classificação das seis categorias,
 | [`runbooks/04-impressora.md`](runbooks/04-impressora.md) | Impressora, fila e etiquetas |
 | [`runbooks/05-rede-wifi.md`](runbooks/05-rede-wifi.md) | Rede, Wi-Fi e VPN |
 | [`runbooks/06-pdv-caixa.md`](runbooks/06-pdv-caixa.md) | PDV, pin pad/TEF e venda interrompida |
+| [`runbooks/07-email.md`](runbooks/07-email.md) | Envio/recebimento, bounce e phishing |
 
 Cada runbook traz sintomas, perguntas de diagnóstico, passos seguros, evidências a coletar, critério de escalonamento e resposta-modelo ao usuário. Os textos reforçam limites importantes do N1: não pedir senha/token, não repetir cobrança, não alterar produção e não conceder acesso fora do fluxo oficial.
 
@@ -98,18 +99,3 @@ suporte-saas-runbooks/
 - O simulador não acessa ITSM, e-mail, chat, base de conhecimento ou sistema de clientes. Ele apenas processa o CSV local informado.
 - Nenhum dado real foi usado: nomes, lojas, usuários e chamados da base são fictícios.
 
-## Competências demonstradas
-
-- Triagem e priorização de chamados com matriz impacto × urgência.
-- Escrita de runbooks e respostas-modelo claras para usuários.
-- Coleta de evidências e escalonamento responsável para N2/especialistas.
-- Noções de APIs REST/HTTP, rede, acesso/MFA, periféricos e operação de PDV.
-- Python com biblioteca padrão, CSV/JSON, dataclasses, argparse e testes `unittest`.
-- Documentação honesta de método, riscos e limitações.
-
-## Próximas evoluções possíveis
-
-- Tratar negações simples e sinônimos com testes adicionais.
-- Adicionar campos estruturados de impacto/urgência ao CSV para comparar texto livre × formulário.
-- Gerar relatório agregado por categoria/prioridade a partir de uma base sintética maior.
-- Criar uma interface web simples somente depois de validar as regras com mais casos de teste.
