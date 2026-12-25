@@ -41,7 +41,7 @@ validação completa de JSON Schema e qualquer sistema produtivo.
 | CT-05 | PUT /posts/1 | Positivo | 200, título atualizado |
 | CT-06 | DELETE /posts/1 | Positivo | 200 |
 | CT-07 | URL base + timeout | Cliente | URL montada corretamente, timeout aplicado |
-| CT-08 | GET /posts/9999 | Negativo | 404, corpo vazio |
+| PY-CT-08 | GET /posts/9999 | Negativo | 404, corpo vazio |
 | CT-09 | GET /rota-inexistente | Negativo/Segurança | 404, sem vazamento interno |
 | CT-10 | Erro 500 genérico | Negativo | 500, corpo padronizado, sem stack trace |
 | CT-11 | Erro 500 com stack trace | Segurança | Validador detecta vazamento |
