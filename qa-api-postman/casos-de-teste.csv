@@ -1,0 +1,9 @@
+ID,Cenário,Requisição,Resultado esperado,Tipo
+CT-01,Listar posts,GET /posts,Status 200; lista não vazia; resposta < 2s,Funcional/Performance
+CT-02,Buscar post válido,GET /posts/1,Status 200; id=1; campos userId/id/title/body,Contrato
+CT-03,Buscar post inexistente,GET /posts/9999,Status 404,Negativo
+CT-04,Criar post,POST /posts com JSON válido,Status 201; título ecoado; id retornado,Funcional
+CT-05,Atualizar post,PUT /posts/1,Status 200; título atualizado,Funcional
+CT-06,Remover post,DELETE /posts/1,Status 200,Funcional
+CT-07,Validar usuário,GET /users/1,Status 200; e-mail válido; endereço estruturado,Contrato
+CT-08,Método/rota inválida,GET /rota-inexistente,Status 404; sem vazamento de erro interno,Negativo/Segurança
