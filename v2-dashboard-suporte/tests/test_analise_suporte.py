@@ -249,6 +249,43 @@ class TestValidacao(unittest.TestCase):
                         self._csv_com_campos(satisfacao=satisfacao)
                     )
 
+    def test_limite_operacional_exato_8760h_aceito_sem_overflow(self):
+        csv = CABECALHO + (
+            "TK-1,2026-01-01,Acesso,Portal,Alta,Resolvido,N1,8760,8760,Sim,5\n"
+            "TK-2,2026-01-02,Acesso,Portal,Alta,Resolvido,N1,8760,8760,Sim,5\n"
+        )
+        chamados = analise.carregar_chamados(escrever_csv(self.pasta, csv))
+        kpis = analise.calcular_kpis(chamados)
+        self.assertEqual(kpis["geral"]["tempo_medio_resolucao_h"], 8760.0)
+        self.assertEqual(kpis["geral"]["sla_cumprido_pct"], 100.0)
+
+    def test_acima_de_8760h_rejeitado_nos_dois_campos(self):
+        casos = (
+            ("tempo_resolucao_h", {"tempo": "8760.01"}),
+            ("tempo_resolucao_h", {"tempo": "1e308"}),
+            ("sla_h", {"sla": "8760.01"}),
+            ("sla_h", {"sla": "1e308"}),
+        )
+        for campo, campos in casos:
+            with self.subTest(campo=campo, campos=campos):
+                with self.assertRaisesRegex(
+                    analise.ErroDeDados,
+                    rf"linha 2: '{campo}' fora da faixa operacional.*8760h",
+                ):
+                    analise.carregar_chamados(self._csv_com_campos(**campos))
+
+    def test_contraexemplo_dois_1e308_rejeitado_na_carga(self):
+        # Regressão da reauditoria: antes os dois valores finitos eram
+        # aceitos e calcular_kpis quebrava com OverflowError na média.
+        csv = CABECALHO + (
+            "TK-1,2026-01-01,Acesso,Portal,Alta,Resolvido,N1,1e308,1e308,Sim,5\n"
+            "TK-2,2026-01-02,Acesso,Portal,Alta,Resolvido,N1,1e308,1e308,Sim,5\n"
+        )
+        with self.assertRaisesRegex(
+            analise.ErroDeDados, "linha 2: 'sla_h' fora da faixa operacional"
+        ):
+            analise.carregar_chamados(escrever_csv(self.pasta, csv))
+
     def test_csv_vazio(self):
         caminho = escrever_csv(self.pasta, CABECALHO)
         with self.assertRaises(analise.ErroDeDados):

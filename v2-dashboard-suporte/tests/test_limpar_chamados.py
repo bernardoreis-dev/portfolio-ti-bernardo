@@ -100,6 +100,35 @@ class TestLimpeza(unittest.TestCase):
                     self.assertEqual(rejeitados[0]["linha"], 2)
                     self.assertIn(campo, rejeitados[0]["motivo"])
 
+    def test_limite_operacional_exato_8760h_aceito(self):
+        limpos, rejeitados = limpeza.limpar_linhas([
+            linha(2, tempo_resolucao_h="8760", sla_h="8760", sla_cumprido="Sim")
+        ])
+        self.assertEqual(rejeitados, [])
+        self.assertEqual(limpos[0]["tempo_resolucao_h"], "8760")
+        self.assertEqual(limpos[0]["sla_h"], "8760")
+
+    def test_acima_de_8760h_rejeita_com_campo_e_segue_limpeza(self):
+        casos = (
+            ("tempo_resolucao_h", "8760.01"),
+            ("tempo_resolucao_h", "1e308"),
+            ("sla_h", "8760.01"),
+            ("sla_h", "1e308"),
+        )
+        for campo, valor in casos:
+            with self.subTest(campo=campo, valor=valor):
+                limpos, rejeitados = limpeza.limpar_linhas([
+                    linha(2, **{campo: valor}),
+                    linha(3, ticket_id="TK-2"),
+                ])
+                self.assertEqual([r["ticket_id"] for r in limpos], ["TK-2"])
+                self.assertEqual(len(rejeitados), 1)
+                self.assertEqual(rejeitados[0]["linha"], 2)
+                self.assertIn(campo, rejeitados[0]["motivo"])
+                self.assertIn("faixa operacional", rejeitados[0]["motivo"])
+                self.assertIn("8760h", rejeitados[0]["motivo"])
+                self.assertIn(valor, rejeitados[0]["motivo"])
+
     def test_valor_fora_do_dominio(self):
         _, rejeitados = limpeza.limpar_linhas([linha(2, prioridade="Urgente")])
         self.assertIn("prioridade fora do domínio", rejeitados[0]["motivo"])
