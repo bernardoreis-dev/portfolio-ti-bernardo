@@ -6,4 +6,4 @@ CT-04,Criar post,POST /posts com JSON válido,Status 201; título ecoado; id ret
 CT-05,Atualizar post,PUT /posts/1,Status 200; título atualizado,Funcional
 CT-06,Remover post,DELETE /posts/1,Status 200,Funcional
 CT-07,Validar usuário,GET /users/1,Status 200; e-mail válido; endereço estruturado,Contrato
-CT-08,Método/rota inválida,GET /rota-inexistente,Status 404; sem vazamento de erro interno,Negativo/Segurança
+PM-CT-08,Método/rota inválida,GET /rota-inexistente,Status 404; sem vazamento de erro interno,Negativo/Segurança

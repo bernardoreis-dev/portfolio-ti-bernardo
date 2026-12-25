@@ -235,6 +235,40 @@
           }
         }
       ]
+    },
+    {
+      "name": "PM-CT-08 — GET /rota-inexistente — rota inválida",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/rota-inexistente",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rota-inexistente"
+          ]
+        },
+        "description": "Caso negativo/segurança da matriz PM-CT-08: rota inexistente deve retornar 404 sem expor stack trace, caminho interno, consulta SQL ou mensagem de erro interno."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('PM-CT-08: status 404 para rota inexistente', () => pm.response.to.have.status(404));",
+              "pm.test('PM-CT-08: sem vazamento de erro interno', () => {",
+              "  const body = pm.response.text().toLowerCase();",
+              "  const forbidden = ['stack trace', 'traceback', 'internal server error', 'syntaxerror', 'referenceerror', 'select * from', '/home/', 'node_modules'];",
+              "  forbidden.forEach(marker => pm.expect(body, `não deve conter ${marker}`).to.not.include(marker));",
+              "});",
+              "pm.test('PM-CT-08: resposta não é página de erro 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
