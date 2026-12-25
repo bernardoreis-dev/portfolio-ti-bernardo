@@ -74,6 +74,30 @@ class TestAnaliseSuporte(unittest.TestCase):
         self.assertEqual(geral["satisfacao_dentro_do_sla"], 4.33)
         self.assertEqual(geral["satisfacao_fora_do_sla"], 3.0)
 
+    def test_sla_operacional_inclui_aberto_vencido(self):
+        # Referência 2026-02-02: TK-4 aberto há 29 dias com SLA de 48h
+        # (vencido); TK-5 aberto há 1 dia com SLA de 24h (no prazo,
+        # fora do denominador operacional).
+        geral = self.kpis["geral"]
+        self.assertEqual(geral["resolvidos_dentro_do_sla"], 3)
+        self.assertEqual(geral["sla_cumprido_pct"], 75.0)  # 3/4 resolvidos
+        self.assertEqual(geral["abertos_vencidos_sla"], 1)
+        self.assertEqual(geral["abertos_dentro_do_prazo_sla"], 1)
+        self.assertEqual(geral["denominador_sla_operacional"], 5)
+        self.assertEqual(geral["sla_operacional_pct"], 60.0)  # 3/5
+        self.assertEqual(self.kpis["backlog"]["abertos_vencidos_sla"], 1)
+
+    def test_sla_operacional_com_referencia_posterior(self):
+        # Em 2026-03-02 os dois abertos já venceram: 3/(4+2) = 50%.
+        kpis = analise.calcular_kpis(self.chamados, referencia=date(2026, 3, 2))
+        self.assertEqual(kpis["geral"]["abertos_vencidos_sla"], 2)
+        self.assertEqual(kpis["geral"]["sla_operacional_pct"], 50.0)
+
+    def test_ultimo_mes_parcial(self):
+        periodo = self.kpis["periodo"]
+        self.assertEqual(periodo["ultimo_mes"], "2026-02")
+        self.assertTrue(periodo["ultimo_mes_parcial"])  # dados até 02/02
+
     def test_backlog_usa_maior_data_como_referencia(self):
         backlog = self.kpis["backlog"]
         self.assertEqual(self.kpis["periodo"]["referencia_backlog"], "2026-02-02")
@@ -126,6 +150,9 @@ class TestAnaliseSuporte(unittest.TestCase):
         )
         self.assertIn("sintética", markdown)
         self.assertIn("66,7%", markdown)
+        self.assertIn("SLA dos resolvidos", markdown)
+        self.assertIn("SLA operacional (inclui abertos vencidos)", markdown)
+        self.assertIn("mês parcial", markdown)
         self.assertIn("## Insights acionáveis", markdown)
 
     def test_cli_gera_markdown_e_json(self):
