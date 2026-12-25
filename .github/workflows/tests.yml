@@ -1,0 +1,29 @@
+name: Testes dos projetos
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testes do dashboard de suporte
+        working-directory: v2-dashboard-suporte
+        run: python -m unittest discover -s tests -v
+
+      - name: Testes de QA de API
+        working-directory: v2-qa-api-automatizado
+        run: python -m unittest discover -s tests -v
+
+      - name: Testes de triagem de suporte
+        working-directory: suporte-saas-runbooks
+        run: python -m unittest discover -s tests -v
