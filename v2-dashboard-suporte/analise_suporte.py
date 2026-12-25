@@ -14,6 +14,7 @@ portfólio. Nenhum dado real de cliente ou empresa é usado.
 from __future__ import annotations
 
 import argparse
+import calendar
 import csv
 import json
 import statistics
@@ -67,6 +68,17 @@ class Chamado:
     @property
     def dentro_do_sla(self) -> bool:
         return self.sla_cumprido == "Sim"
+
+    def aberto_vencido(self, referencia: date) -> bool:
+        """Aberto cuja idade na referência já passou do SLA.
+
+        A base só tem a data (sem horário) de abertura, então a idade
+        é contada em dias inteiros x 24h: aproximação conservadora,
+        documentada no relatório. Resolvido nunca conta aqui.
+        """
+        if self.resolvido:
+            return False
+        return (referencia - self.data_abertura).days * 24 > self.sla_h
 
 
 class ErroDeDados(ValueError):
@@ -192,6 +204,17 @@ def calcular_kpis(chamados: list[Chamado], referencia: date | None = None) -> di
     notas = [c.satisfacao for c in resolvidos if c.satisfacao is not None]
     idades_backlog = [(referencia - c.data_abertura).days for c in abertos]
 
+    # Dois SLAs diferentes (não confundir):
+    # - resolvidos: dentro do prazo / resolvidos (ignora a fila);
+    # - operacional: dentro do prazo / (resolvidos + abertos vencidos
+    #   na referência). Aberto ainda dentro do prazo fica fora do
+    #   denominador, porque ainda pode cumprir o SLA.
+    resolvidos_dentro_sla = sum(c.dentro_do_sla for c in resolvidos)
+    abertos_vencidos = [c for c in abertos if c.aberto_vencido(referencia)]
+    denominador_operacional = len(resolvidos) + len(abertos_vencidos)
+    fim_base = max(c.data_abertura for c in chamados)
+    ultimo_dia_do_mes = calendar.monthrange(fim_base.year, fim_base.month)[1]
+
     # Qualidade do dado: o campo sla_cumprido bate com tempo <= sla_h?
     divergencias_sla = sum(
         1
@@ -219,8 +242,13 @@ def calcular_kpis(chamados: list[Chamado], referencia: date | None = None) -> di
     return {
         "periodo": {
             "inicio": min(c.data_abertura for c in chamados).isoformat(),
-            "fim": max(c.data_abertura for c in chamados).isoformat(),
+            "fim": fim_base.isoformat(),
             "referencia_backlog": referencia.isoformat(),
+            # A cobertura termina antes do fim do último mês: tratar
+            # esse mês como parcial ao comparar volumes mensais
+            # (nesta base, dezembro/2026 vai só até 23/12).
+            "ultimo_mes": fim_base.strftime("%Y-%m"),
+            "ultimo_mes_parcial": fim_base.day < ultimo_dia_do_mes,
         },
         "geral": {
             "total_chamados": len(chamados),
@@ -230,8 +258,16 @@ def calcular_kpis(chamados: list[Chamado], referencia: date | None = None) -> di
             "tempo_medio_resolucao_h": _media(tempos),
             "tempo_mediano_resolucao_h": _percentil(tempos, 0.5),
             "tempo_p90_resolucao_h": _percentil(tempos, 0.9),
-            "sla_cumprido_pct": _pct(sum(c.dentro_do_sla for c in resolvidos), len(resolvidos)),
+            # SLA dos resolvidos (denominador: só resolvidos).
+            "sla_cumprido_pct": _pct(resolvidos_dentro_sla, len(resolvidos)),
+            "resolvidos_dentro_do_sla": resolvidos_dentro_sla,
             "resolvidos_fora_do_sla": sum(1 for c in resolvidos if not c.dentro_do_sla),
+            # SLA operacional (denominador: resolvidos + abertos
+            # vencidos na referência; aberto dentro do prazo fora).
+            "abertos_vencidos_sla": len(abertos_vencidos),
+            "abertos_dentro_do_prazo_sla": len(abertos) - len(abertos_vencidos),
+            "denominador_sla_operacional": denominador_operacional,
+            "sla_operacional_pct": _pct(resolvidos_dentro_sla, denominador_operacional),
             "satisfacao_media": _media(notas),
             "satisfacao_notas_4_ou_5_pct": _pct(sum(1 for n in notas if n >= 4), len(notas)),
             "satisfacao_dentro_do_sla": _media(notas_dentro),
@@ -250,6 +286,8 @@ def calcular_kpis(chamados: list[Chamado], referencia: date | None = None) -> di
             f"abertos_ha_mais_de_{LIMIAR_BACKLOG_ANTIGO_DIAS}_dias": sum(
                 1 for i in idades_backlog if i > LIMIAR_BACKLOG_ANTIGO_DIAS
             ),
+            "abertos_vencidos_sla": len(abertos_vencidos),
+            "abertos_dentro_do_prazo_sla": len(abertos) - len(abertos_vencidos),
         },
         "qualidade_dos_dados": {
             "divergencias_campo_sla": divergencias_sla,
@@ -269,6 +307,27 @@ def gerar_insights(kpis: dict) -> list[dict]:
     insights: list[dict] = []
     geral = kpis["geral"]
     total = geral["total_chamados"]
+
+    # 0) O SLA dos resolvidos esconde a fila vencida: mostrar os dois.
+    if geral["abertos_vencidos_sla"]:
+        insights.append(
+            {
+                "titulo": "SLA dos resolvidos esconde a fila vencida",
+                "evidencia": (
+                    f"O SLA dos resolvidos é {_fmt(geral['sla_cumprido_pct'], '%')} "
+                    f"({geral['resolvidos_dentro_do_sla']}/{geral['resolvidos']}), mas há "
+                    f"{geral['abertos_vencidos_sla']} chamados abertos já vencidos na "
+                    f"referência {kpis['periodo']['referencia_backlog']}. Incluindo-os, o "
+                    f"SLA operacional cai para {_fmt(geral['sla_operacional_pct'], '%')} "
+                    f"({geral['resolvidos_dentro_do_sla']}/"
+                    f"{geral['denominador_sla_operacional']})."
+                ),
+                "acao": (
+                    "Reportar os dois indicadores juntos e tratar aberto vencido como "
+                    "SLA já estourado na gestão diária da fila, não como problema futuro."
+                ),
+            }
+        )
 
     # 1) Concentração de demanda nas categorias do topo.
     categorias = list(kpis["por_categoria"].items())
@@ -447,7 +506,7 @@ def gerar_recomendacoes(kpis: dict, insights: list[dict]) -> list[str]:
     if any(titulo.startswith("SLA fraco") for titulo in titulos):
         recomendacoes.append(
             "Implantar alertas em 50% e 80% do SLA para prioridades Crítica e Alta, "
-            "com escalonamento automático ao vencer 80% sem primeira resposta."
+            "com escalonamento automático ao vencer 80% sem resolução ou registro de andamento. A base não mede primeira resposta, portanto esse indicador precisa ser coletado antes de virar meta."
         )
     recomendacoes.append(
         "Repetir esta análise a cada fechamento de mês com a mesma base de cálculo, "
@@ -470,7 +529,7 @@ def _tabela_grupo(titulo: str, grupos: dict[str, dict]) -> list[str]:
     linhas = [
         f"### {titulo}",
         "",
-        "| Grupo | Chamados | Resolvidos | Abertos | Taxa de resolução | Tempo médio (h) | SLA cumprido | Satisfação |",
+        "| Grupo | Chamados | Resolvidos | Abertos | Taxa de resolução | Tempo médio (h) | SLA dos resolvidos | Satisfação |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for nome, dados in grupos.items():
@@ -494,7 +553,14 @@ def renderizar_markdown(kpis: dict, insights: list[dict], recomendacoes: list[st
         "Não são dados reais de clientes nem de uma operação profissional.",
         "",
         f"Período da base: {periodo['inicio']} a {periodo['fim']} · "
-        f"Data de referência do backlog: {periodo['referencia_backlog']}",
+        f"Data de referência do backlog/SLA operacional: {periodo['referencia_backlog']}"
+        + (
+            f" · **{periodo['ultimo_mes']} é mês parcial** (cobertura só até "
+            f"{periodo['fim']}); não comparar o volume dele com meses fechados "
+            "sem esse aviso."
+            if periodo["ultimo_mes_parcial"]
+            else ""
+        ),
         "",
         "## KPIs principais",
         "",
@@ -506,7 +572,13 @@ def renderizar_markdown(kpis: dict, insights: list[dict], recomendacoes: list[st
         f"| Tempo médio de resolução | {_fmt(geral['tempo_medio_resolucao_h'], ' h')} |",
         f"| Tempo mediano de resolução | {_fmt(geral['tempo_mediano_resolucao_h'], ' h')} |",
         f"| Tempo p90 de resolução | {_fmt(geral['tempo_p90_resolucao_h'], ' h')} |",
-        f"| SLA cumprido (resolvidos) | {_fmt(geral['sla_cumprido_pct'], '%')} |",
+        f"| SLA dos resolvidos | {_fmt(geral['sla_cumprido_pct'], '%')} "
+        f"({geral['resolvidos_dentro_do_sla']}/{geral['resolvidos']}) |",
+        f"| SLA operacional (inclui abertos vencidos) | "
+        f"{_fmt(geral['sla_operacional_pct'], '%')} "
+        f"({geral['resolvidos_dentro_do_sla']}/{geral['denominador_sla_operacional']}) |",
+        f"| Abertos já vencidos na referência | {geral['abertos_vencidos_sla']} |",
+        f"| Abertos ainda dentro do prazo | {geral['abertos_dentro_do_prazo_sla']} |",
         f"| Resolvidos fora do SLA | {geral['resolvidos_fora_do_sla']} |",
         f"| Satisfação média | {_fmt(geral['satisfacao_media'], '/5')} |",
         f"| Notas 4 ou 5 | {_fmt(geral['satisfacao_notas_4_ou_5_pct'], '%')} |",
@@ -539,10 +611,18 @@ def renderizar_markdown(kpis: dict, insights: list[dict], recomendacoes: list[st
         "",
         "- KPIs calculados por `analise_suporte.py` (somente biblioteca padrão), "
         "com validação de colunas, datas, números e IDs duplicados.",
-        "- SLA é medido apenas sobre chamados resolvidos; chamados abertos entram "
-        "no backlog e na idade da fila, não no percentual de SLA.",
-        "- A idade do backlog usa a maior data de abertura da base como referência "
-        "(ou `--referencia`), para o resultado ser reproduzível.",
+        "- Há dois SLAs: o **dos resolvidos** (dentro do prazo / resolvidos) e o "
+        "**operacional** (dentro do prazo / resolvidos + abertos vencidos na "
+        "referência). Aberto ainda dentro do prazo fica fora do denominador "
+        "operacional, porque ainda pode cumprir o SLA. Reportar só o primeiro "
+        "esconde a fila vencida.",
+        "- A idade do backlog e o vencimento dos abertos usam a maior data de "
+        "abertura da base como referência (ou `--referencia`), para o resultado "
+        "ser reproduzível. Sem horário de abertura, a idade é contada em dias "
+        "inteiros x 24h — aproximação conservadora.",
+        "- O último mês da base pode ser parcial (cobertura termina antes do "
+        "fim do mês); volume mensal só é comparável entre meses fechados ou "
+        "com o aviso de parcialidade.",
         "- Dados sintéticos: os padrões servem para demonstrar o método; nenhuma "
         "conclusão aqui descreve uma empresa ou operação real.",
         "",
@@ -579,7 +659,7 @@ def main(argv: list[str] | None = None) -> int:
         "--referencia",
         type=date.fromisoformat,
         default=None,
-        help="data de corte do backlog no formato AAAA-MM-DD (padrão: maior abertura da base)",
+        help="data de corte do backlog/SLA operacional no formato AAAA-MM-DD (padrão: maior abertura da base)",
     )
     args = parser.parse_args(argv)
 
@@ -603,7 +683,8 @@ def main(argv: list[str] | None = None) -> int:
     geral = resultado["kpis"]["geral"]
     print(
         f"{geral['total_chamados']} chamados · {geral['resolvidos']} resolvidos "
-        f"({geral['taxa_resolucao_pct']}%) · SLA {geral['sla_cumprido_pct']}% · "
+        f"({geral['taxa_resolucao_pct']}%) · SLA resolvidos {geral['sla_cumprido_pct']}% · "
+        f"SLA operacional {geral['sla_operacional_pct']}% · "
         f"satisfação {geral['satisfacao_media']}/5"
     )
     print(f"Relatório Markdown: {caminho_md}")
