@@ -45,18 +45,19 @@ python3 triagem_chamados.py --json
 python3 -m unittest discover -s tests -v
 ```
 
-Os **17 testes** cobrem normalização de acentos, classificação das categorias, incluindo E-mail com runbook próprio, matriz de prioridade, SLA de chamado crítico, escalonamento por segurança, justificativas, integridade da base sintética e regressões de frases reais: phishing clicado escala para Segurança, “caixa de entrada” não é PDV, palavra dentro de outra não conta (“shopping”/“redefinir” não são rede), negação de urgência é respeitada e empresa inteira sem e-mail tem impacto máximo.
+Os **25 testes** cobrem normalização de acentos, classificação das categorias, incluindo E-mail com runbook próprio e acesso com “usuário inválido”, matriz de prioridade, SLA de chamado crítico, escalonamento por segurança, justificativas, integridade da base sintética e regressões de frases reais: loja inteira sem vender é P1 e escala para Operação/PDV, phishing clicado escala para Segurança, “caixa de entrada” não é PDV, palavra dentro de outra não conta (“shopping”/“redefinir” não são rede) e negação contextual é respeitada (“não são todos os caixas”, “não houve vazamento”, “não estou parado”, “não é urgente”) sem apagar afirmativas como “sem vender” e “não consegue vender”.
 
 ## Método
 
 1. **Normalização:** o texto é convertido para minúsculas e sem acentos para comparar termos em português.
 2. **Categoria:** cada categoria tem uma lista explícita de palavras/expressões. Vence a categoria com mais termos encontrados; o desempate segue a ordem declarada no código, priorizando categorias operacionais específicas.
-3. **Impacto:** procura sinais de alcance — uma pessoa, equipe/setor ou operação inteira. Se nada é informado, assume 1/3 e recomenda perguntar.
-4. **Urgência:** procura sinais de bloqueio/prazo. Se nada é informado, assume 1/3 e recomenda confirmar.
-5. **Prioridade:** matriz impacto × urgência gera P1 crítica, P2 alta, P3 média ou P4 baixa.
-6. **SLA:** valores ilustrativos por prioridade, apenas para demonstrar raciocínio de fila. Em uma empresa real, o SLA viria do contrato/política interna.
-7. **Escalonamento:** P1 ou sinais como operação parada, vazamento de dados, fraude, cobrança duplicada e perda de dados geram recomendação de escalar, com destino conforme a categoria/risco.
-8. **Explicabilidade:** toda decisão lista os termos que a sustentaram. Se o texto é ambíguo, a saída manda confirmar manualmente em vez de fingir certeza.
+3. **Negação contextual:** cada ocorrência é checada contra negadores imediatamente anteriores na mesma cláusula (“não”, “nunca”, “nenhum”, “sem” de perto etc.), sem atravessar pontuação ou contraste (“mas”). Termo negado não conta; se ele reaparecer afirmado em outra cláusula, conta. A negação interna da expressão do problema (“sem vender”, “não consegue vender”, “não recebe mensagens”) continua valendo como sinal afirmativo.
+4. **Impacto:** procura sinais de alcance — uma pessoa, equipe/setor ou operação inteira. Se nada é informado, assume 1/3 e recomenda perguntar.
+5. **Urgência:** procura sinais de bloqueio/prazo. Se nada é informado, assume 1/3 e recomenda confirmar.
+6. **Prioridade:** matriz impacto × urgência gera P1 crítica, P2 alta, P3 média ou P4 baixa.
+7. **SLA:** valores ilustrativos por prioridade, apenas para demonstrar raciocínio de fila. Em uma empresa real, o SLA viria do contrato/política interna.
+8. **Escalonamento:** P1 ou sinais como operação parada, vazamento de dados, fraude, cobrança duplicada e perda de dados geram recomendação de escalar, com destino conforme a categoria/risco.
+9. **Explicabilidade:** toda decisão lista os termos que a sustentaram. Se o texto é ambíguo, a saída manda confirmar manualmente em vez de fingir certeza.
 
 ## Runbooks incluídos
 
@@ -85,14 +86,16 @@ suporte-saas-runbooks/
 │   ├── 03-erro-api-integracao.md
 │   ├── 04-impressora.md
 │   ├── 05-rede-wifi.md
-│   └── 06-pdv-caixa.md
+│   ├── 06-pdv-caixa.md
+│   └── 07-email.md
 └── tests/
-    └── test_triagem_chamados.py
+    ├── test_triagem_chamados.py
+    └── test_regressoes_triagem.py
 ```
 
 ## Limitações conhecidas
 
-- Regras por palavras-chave não entendem contexto, negação ou ironia. Exemplo: “não é urgente” pode ser lido como sinal de urgência se a expressão não estiver prevista.
+- Regras por palavras-chave entendem negação apenas no escopo curto e na mesma cláusula. Ironia, negação distante (“não é verdade que...” com oração longa no meio) e duplo sentido continuam exigindo leitura humana.
 - A classificação depende da qualidade do relato. Chamado vago exige perguntas de diagnóstico antes de fechar prioridade.
 - Impacto/urgência padrão 1/3 é uma escolha conservadora de demonstração; em operação real, o analista deve confirmar alcance e prazo.
 - SLA, filas e destinos de escalonamento são exemplos genéricos, não política de uma empresa específica.

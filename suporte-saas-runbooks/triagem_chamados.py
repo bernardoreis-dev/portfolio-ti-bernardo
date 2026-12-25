@@ -36,8 +36,10 @@ def normalizar(texto: str) -> str:
 CATEGORIAS: dict[str, dict[str, object]] = {
     "PDV/Caixa": {
         "termos": [
-            "pdv", "caixa", "cupom fiscal", "nota fiscal", "leitor de codigo",
+            "pdv", "caixa", "caixas", "cupom fiscal", "nota fiscal", "leitor de codigo",
             "pin pad", "pinpad", "gaveta de dinheiro", "nao vende", "sem vender",
+            "nao consigo vender", "nao consegue vender", "nao conseguem vender",
+            "pdv indisponivel", "loja inteira",
             "fechamento de caixa", "sangria", "tef",
         ],
         "fila": "Suporte N1 — Operação/PDV",
@@ -67,6 +69,8 @@ CATEGORIAS: dict[str, dict[str, object]] = {
             "senha", "login", "logar", "acesso negado", "usuario bloqueado",
             "conta bloqueada", "autenticacao", "mfa", "dois fatores", "2fa",
             "permissao", "sem permissao", "esqueci minha senha", "redefinir senha",
+            "acessar o sistema", "entrar no sistema", "nao consigo acessar",
+            "nao consigo entrar", "usuario invalido",
         ],
         "fila": "Suporte N1 — Acesso",
         "runbook": "runbooks/01-login-senha.md",
@@ -103,10 +107,20 @@ CATEGORIAS: dict[str, dict[str, object]] = {
     },
 }
 
-# Removidas antes da comparação: contêm um termo, mas significam outra coisa.
-EXPRESSOES_IGNORADAS = [
-    "nao e urgente", "nao urgente",
-]
+# Negação contextual: um termo só conta se a ocorrência não estiver sob
+# negação imediatamente anterior na mesma cláusula. Ex.: "não houve
+# vazamento", "não são todos os caixas" e "não estou parado" não disparam
+# os sinais, mas "sem vender" e "não consegue vender" continuam contando,
+# porque a negação faz parte da própria expressão do problema.
+NEGADORES = {"nao", "nunca", "jamais", "nem", "nenhum", "nenhuma", "ninguem", "sem"}
+FRONTEIRAS_DE_CLAUSULA = {"|", "mas", "porem", "entretanto", "contudo", "todavia"}
+# Palavras que podem ficar entre o negador e o termo sem quebrar o escopo
+# em construções mais longas ("não se trata de um vazamento").
+PONTE_DE_NEGACAO = {
+    "e", "sao", "foi", "foram", "houve", "ha", "estou", "esta", "estao",
+    "era", "se", "trata", "de", "do", "da", "um", "uma", "nenhum",
+    "nenhuma", "sinal", "qualquer", "realmente",
+}
 
 SINAIS_SEGURANCA = [
     "vazamento", "invasao", "ransomware", "fraude", "dados expostos",
@@ -119,7 +133,7 @@ IMPACTO_TERMOS: dict[int, list[str]] = {
         "todos", "toda a loja", "toda a empresa", "operacao parada",
         "ninguem consegue", "todos os caixas", "sistema fora do ar",
         "indisponivel para todos", "filial inteira", "sem vender",
-        "ninguem na empresa",
+        "ninguem na empresa", "loja inteira", "pdv indisponivel",
     ],
     2: [
         "equipe", "setor", "alguns usuarios", "varios usuarios", "loja",
@@ -135,8 +149,10 @@ IMPACTO_TERMOS: dict[int, list[str]] = {
 URGENCIA_TERMOS: dict[int, list[str]] = {
     3: [
         "urgente", "agora", "imediatamente", "cliente esperando",
-        "fila no caixa", "nao consigo trabalhar", "parado", "critico",
-        "prazo vencendo hoje", "fechamento hoje",
+        "fila no caixa", "nao consigo trabalhar", "parado", "parados", "critico",
+        "prazo vencendo hoje", "fechamento hoje", "nao consigo vender",
+        "nao consegue vender", "nao conseguem vender", "pdv indisponivel",
+        "sistema caiu",
     ],
     2: [
         "hoje", "atrapalhando", "bloqueia meu trabalho", "preciso finalizar",
@@ -153,6 +169,7 @@ SINAIS_ESCALONAMENTO = [
     "ransomware", "fraude", "cobranca duplicada", "pagamento duplicado",
     "perda de dados", "banco de dados corrompido", "todos os caixas",
     "operacao parada", "sistema fora do ar", "erro 500 para todos",
+    "loja inteira", "pdv indisponivel",
 ]
 
 # SLA ilustrativo: primeira resposta / solução-alvo. Solução-alvo alinhada à base
@@ -191,22 +208,80 @@ class ResultadoTriagem:
     proximos_passos: list[str]
 
 
-def _termos_encontrados(texto_normalizado: str, termos: Iterable[str]) -> list[str]:
+def _tokens_com_fronteiras(texto: str) -> list[str]:
+    """Normaliza mantendo pontuação de cláusula como token "|" de fronteira."""
+    sem_acentos = unicodedata.normalize("NFKD", texto or "")
+    sem_acentos = "".join(c for c in sem_acentos if not unicodedata.combining(c))
+    minusculas = sem_acentos.lower()
+    com_fronteiras = re.sub(r"[.,;:!?]+", " | ", minusculas)
+    limpo = re.sub(r"[^a-z0-9| ]+", " ", com_fronteiras)
+    return limpo.split()
+
+
+def _ocorrencia_negada(tokens: list[str], inicio: int) -> bool:
+    """Diz se a ocorrência que começa em `inicio` está sob negação anterior.
+
+    Procura um negador até 4 tokens antes (ou até 6 se só houver palavras
+    de ligação no meio), sem atravessar fronteira de cláusula, conjunção
+    de contraste ou o "e" que abre outra oração. A negação interna da
+    própria expressão ("sem vender", "não consegue vender") não entra
+    aqui, porque a busca olha apenas os tokens anteriores à ocorrência.
+    """
+    for posicao in range(inicio - 1, max(-1, inicio - 7), -1):
+        token = tokens[posicao]
+        if token in FRONTEIRAS_DE_CLAUSULA:
+            return False
+        if token == "e":
+            # "e" logo após o negador é o verbo ser ("não é urgente");
+            # nos demais casos, abre outra oração e encerra o escopo.
+            if posicao == 0 or tokens[posicao - 1] not in NEGADORES:
+                return False
+            continue
+        if token not in NEGADORES:
+            continue
+        intervenientes = tokens[posicao + 1 : inicio]
+        # "não só/apenas X" é construção de foco, não negação de X.
+        foco = intervenientes[1:] if intervenientes[:1] == ["e"] else intervenientes
+        if foco and foco[0] in {"so", "apenas", "somente"}:
+            return False
+        if token == "sem":
+            # "sem" só nega de perto: "sem vazamento", "sem sinal de fraude".
+            return len(intervenientes) <= 3 and all(
+                t in PONTE_DE_NEGACAO for t in intervenientes
+            )
+        if len(intervenientes) <= 3:
+            return True
+        return len(intervenientes) <= 5 and all(
+            t in PONTE_DE_NEGACAO for t in intervenientes
+        )
+    return False
+
+
+def _termos_encontrados(texto: str, termos: Iterable[str]) -> list[str]:
     # Só palavra/expressão inteira: "rede" não pode casar com "redefinir".
-    texto_com_limites = f" {texto_normalizado} "
-    for expressao in EXPRESSOES_IGNORADAS:
-        texto_com_limites = texto_com_limites.replace(f" {expressao} ", " | ")
-    return [t for t in termos if f" {normalizar(t)} " in texto_com_limites]
+    # Ocorrências sob negação contextual não contam; se o mesmo termo
+    # aparecer de novo afirmado, a ocorrência afirmativa conta.
+    tokens = _tokens_com_fronteiras(texto)
+    encontrados: list[str] = []
+    for termo in termos:
+        tokens_termo = normalizar(termo).split()
+        tamanho = len(tokens_termo)
+        for inicio in range(len(tokens) - tamanho + 1):
+            if tokens[inicio : inicio + tamanho] != tokens_termo:
+                continue
+            if not _ocorrencia_negada(tokens, inicio):
+                encontrados.append(termo)
+                break
+    return encontrados
 
 
 def classificar_categoria(texto: str) -> tuple[str, list[str]]:
     """Classifica pela maior quantidade de termos; desempata pela ordem do mapa."""
-    texto_norm = normalizar(texto)
     melhor_categoria = "Software/Outros"
     melhores_termos: list[str] = []
 
     for categoria, config in CATEGORIAS.items():
-        termos = _termos_encontrados(texto_norm, config["termos"])  # type: ignore[arg-type]
+        termos = _termos_encontrados(texto, config["termos"])  # type: ignore[arg-type]
         if len(termos) > len(melhores_termos):
             melhor_categoria = categoria
             melhores_termos = termos
@@ -216,9 +291,8 @@ def classificar_categoria(texto: str) -> tuple[str, list[str]]:
 
 def pontuar_dimensao(texto: str, mapa: dict[int, list[str]], padrao: int = 1) -> tuple[int, list[str]]:
     """Retorna a maior pontuação encontrada e os termos que a sustentam."""
-    texto_norm = normalizar(texto)
     for pontos in sorted(mapa, reverse=True):
-        termos = _termos_encontrados(texto_norm, mapa[pontos])
+        termos = _termos_encontrados(texto, mapa[pontos])
         if termos:
             return pontos, termos
     return padrao, []
@@ -243,8 +317,8 @@ def definir_prioridade(impacto: int, urgencia: int) -> str:
     return matriz[(impacto, urgencia)]
 
 
-def _destino_escalonamento(categoria: str, texto_norm: str) -> str:
-    if _termos_encontrados(texto_norm, SINAIS_SEGURANCA):
+def _destino_escalonamento(categoria: str, texto: str) -> str:
+    if _termos_encontrados(texto, SINAIS_SEGURANCA):
         return "Segurança da Informação + N2 (imediato)"
     if categoria == "API/Integração":
         return "N2 — Integrações/Engenharia"
@@ -257,21 +331,20 @@ def _destino_escalonamento(categoria: str, texto_norm: str) -> str:
 
 def triar(chamado: Chamado) -> ResultadoTriagem:
     texto = f"{chamado.titulo}. {chamado.descricao}"
-    texto_norm = normalizar(texto)
 
     categoria, termos_categoria = classificar_categoria(texto)
     impacto, termos_impacto = pontuar_dimensao(texto, IMPACTO_TERMOS, padrao=1)
     urgencia, termos_urgencia = pontuar_dimensao(texto, URGENCIA_TERMOS, padrao=1)
     prioridade = definir_prioridade(impacto, urgencia)
-    seguranca = _termos_encontrados(texto_norm, SINAIS_SEGURANCA)
+    seguranca = _termos_encontrados(texto, SINAIS_SEGURANCA)
     if seguranca and not prioridade.startswith("P1"):
         prioridade = "P2 — Alta"  # risco de segurança nunca fica abaixo de P2
     sla = SLA_POR_PRIORIDADE[prioridade]
 
-    sinais = _termos_encontrados(texto_norm, SINAIS_ESCALONAMENTO)
+    sinais = _termos_encontrados(texto, SINAIS_ESCALONAMENTO)
     sinais += [t for t in seguranca if t not in sinais]
     escalar = prioridade == "P1 — Crítica" or bool(sinais)
-    destino = _destino_escalonamento(categoria, texto_norm) if escalar else "Não escalar nesta etapa"
+    destino = _destino_escalonamento(categoria, texto) if escalar else "Não escalar nesta etapa"
 
     justificativas: list[str] = []
     if termos_categoria:
