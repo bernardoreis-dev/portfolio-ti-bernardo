@@ -1,0 +1,312 @@
+{
+  "kpis": {
+    "periodo": {
+      "inicio": "2026-10-01",
+      "fim": "2026-12-23",
+      "referencia_backlog": "2026-12-23"
+    },
+    "geral": {
+      "total_chamados": 240,
+      "resolvidos": 180,
+      "abertos": 60,
+      "taxa_resolucao_pct": 75.0,
+      "tempo_medio_resolucao_h": 16.55,
+      "tempo_mediano_resolucao_h": 14.2,
+      "tempo_p90_resolucao_h": 34.06,
+      "sla_cumprido_pct": 82.2,
+      "resolvidos_fora_do_sla": 32,
+      "satisfacao_media": 4.35,
+      "satisfacao_notas_4_ou_5_pct": 85.0,
+      "satisfacao_dentro_do_sla": 4.39,
+      "satisfacao_fora_do_sla": 4.19
+    },
+    "backlog": {
+      "abertos_por_status": {
+        "Em atendimento": 29,
+        "Escalado": 18,
+        "Aguardando usuário": 13
+      },
+      "abertos_por_prioridade": {
+        "Crítica": 8,
+        "Alta": 10,
+        "Média": 24,
+        "Baixa": 18
+      },
+      "idade_media_dias": 45.13,
+      "idade_maxima_dias": 82,
+      "abertos_ha_mais_de_30_dias": 43
+    },
+    "qualidade_dos_dados": {
+      "divergencias_campo_sla": 0,
+      "resolvidos_sem_tempo": 0,
+      "resolvidos_sem_satisfacao": 0
+    },
+    "por_categoria": {
+      "Sistema lento": {
+        "chamados": 43,
+        "resolvidos": 32,
+        "abertos": 11,
+        "taxa_resolucao_pct": 74.4,
+        "tempo_medio_resolucao_h": 12.96,
+        "sla_cumprido_pct": 87.5,
+        "satisfacao_media": 4.38
+      },
+      "Acesso e senha": {
+        "chamados": 40,
+        "resolvidos": 30,
+        "abertos": 10,
+        "taxa_resolucao_pct": 75.0,
+        "tempo_medio_resolucao_h": 17.55,
+        "sla_cumprido_pct": 70.0,
+        "satisfacao_media": 4.33
+      },
+      "Rede/Wi-Fi": {
+        "chamados": 37,
+        "resolvidos": 27,
+        "abertos": 10,
+        "taxa_resolucao_pct": 73.0,
+        "tempo_medio_resolucao_h": 17.81,
+        "sla_cumprido_pct": 70.4,
+        "satisfacao_media": 4.56
+      },
+      "PDV/Caixa": {
+        "chamados": 34,
+        "resolvidos": 28,
+        "abertos": 6,
+        "taxa_resolucao_pct": 82.4,
+        "tempo_medio_resolucao_h": 19.03,
+        "sla_cumprido_pct": 92.9,
+        "satisfacao_media": 4.43
+      },
+      "Impressora": {
+        "chamados": 28,
+        "resolvidos": 22,
+        "abertos": 6,
+        "taxa_resolucao_pct": 78.6,
+        "tempo_medio_resolucao_h": 13.05,
+        "sla_cumprido_pct": 72.7,
+        "satisfacao_media": 4.09
+      },
+      "Software": {
+        "chamados": 21,
+        "resolvidos": 16,
+        "abertos": 5,
+        "taxa_resolucao_pct": 76.2,
+        "tempo_medio_resolucao_h": 19.68,
+        "sla_cumprido_pct": 87.5,
+        "satisfacao_media": 4.25
+      },
+      "Hardware": {
+        "chamados": 21,
+        "resolvidos": 13,
+        "abertos": 8,
+        "taxa_resolucao_pct": 61.9,
+        "tempo_medio_resolucao_h": 12.08,
+        "sla_cumprido_pct": 100.0,
+        "satisfacao_media": 4.23
+      },
+      "E-mail": {
+        "chamados": 16,
+        "resolvidos": 12,
+        "abertos": 4,
+        "taxa_resolucao_pct": 75.0,
+        "tempo_medio_resolucao_h": 22.11,
+        "sla_cumprido_pct": 91.7,
+        "satisfacao_media": 4.42
+      }
+    },
+    "por_prioridade": {
+      "Crítica": {
+        "chamados": 17,
+        "resolvidos": 9,
+        "abertos": 8,
+        "taxa_resolucao_pct": 52.9,
+        "tempo_medio_resolucao_h": 2.99,
+        "sla_cumprido_pct": 66.7,
+        "satisfacao_media": 4.11
+      },
+      "Alta": {
+        "chamados": 50,
+        "resolvidos": 40,
+        "abertos": 10,
+        "taxa_resolucao_pct": 80.0,
+        "tempo_medio_resolucao_h": 6.04,
+        "sla_cumprido_pct": 72.5,
+        "satisfacao_media": 4.25
+      },
+      "Média": {
+        "chamados": 105,
+        "resolvidos": 81,
+        "abertos": 24,
+        "taxa_resolucao_pct": 77.1,
+        "tempo_medio_resolucao_h": 15.22,
+        "sla_cumprido_pct": 81.5,
+        "satisfacao_media": 4.32
+      },
+      "Baixa": {
+        "chamados": 68,
+        "resolvidos": 50,
+        "abertos": 18,
+        "taxa_resolucao_pct": 73.5,
+        "tempo_medio_resolucao_h": 29.56,
+        "sla_cumprido_pct": 94.0,
+        "satisfacao_media": 4.52
+      }
+    },
+    "por_equipe": {
+      "Sistemas": {
+        "chamados": 57,
+        "resolvidos": 43,
+        "abertos": 14,
+        "taxa_resolucao_pct": 75.4,
+        "tempo_medio_resolucao_h": 17.55,
+        "sla_cumprido_pct": 74.4,
+        "satisfacao_media": 4.19
+      },
+      "N1": {
+        "chamados": 67,
+        "resolvidos": 48,
+        "abertos": 19,
+        "taxa_resolucao_pct": 71.6,
+        "tempo_medio_resolucao_h": 16.83,
+        "sla_cumprido_pct": 83.3,
+        "satisfacao_media": 4.48
+      },
+      "Infraestrutura": {
+        "chamados": 65,
+        "resolvidos": 48,
+        "abertos": 17,
+        "taxa_resolucao_pct": 73.8,
+        "tempo_medio_resolucao_h": 14.77,
+        "sla_cumprido_pct": 81.2,
+        "satisfacao_media": 4.19
+      },
+      "N2": {
+        "chamados": 51,
+        "resolvidos": 41,
+        "abertos": 10,
+        "taxa_resolucao_pct": 80.4,
+        "tempo_medio_resolucao_h": 17.27,
+        "sla_cumprido_pct": 90.2,
+        "satisfacao_media": 4.56
+      }
+    },
+    "por_canal": {
+      "Portal": {
+        "chamados": 58,
+        "resolvidos": 45,
+        "abertos": 13,
+        "taxa_resolucao_pct": 77.6,
+        "tempo_medio_resolucao_h": 14.66,
+        "sla_cumprido_pct": 84.4,
+        "satisfacao_media": 4.18
+      },
+      "E-mail": {
+        "chamados": 66,
+        "resolvidos": 51,
+        "abertos": 15,
+        "taxa_resolucao_pct": 77.3,
+        "tempo_medio_resolucao_h": 18.95,
+        "sla_cumprido_pct": 78.4,
+        "satisfacao_media": 4.24
+      },
+      "Telefone": {
+        "chamados": 62,
+        "resolvidos": 44,
+        "abertos": 18,
+        "taxa_resolucao_pct": 71.0,
+        "tempo_medio_resolucao_h": 15.09,
+        "sla_cumprido_pct": 81.8,
+        "satisfacao_media": 4.5
+      },
+      "Presencial": {
+        "chamados": 54,
+        "resolvidos": 40,
+        "abertos": 14,
+        "taxa_resolucao_pct": 74.1,
+        "tempo_medio_resolucao_h": 17.23,
+        "sla_cumprido_pct": 85.0,
+        "satisfacao_media": 4.53
+      }
+    },
+    "por_mes": {
+      "2026-10": {
+        "chamados": 73,
+        "resolvidos": 49,
+        "abertos": 24,
+        "taxa_resolucao_pct": 67.1,
+        "tempo_medio_resolucao_h": 17.16,
+        "sla_cumprido_pct": 83.7,
+        "satisfacao_media": 4.37
+      },
+      "2026-11": {
+        "chamados": 110,
+        "resolvidos": 85,
+        "abertos": 25,
+        "taxa_resolucao_pct": 77.3,
+        "tempo_medio_resolucao_h": 16.37,
+        "sla_cumprido_pct": 83.5,
+        "satisfacao_media": 4.35
+      },
+      "2026-12": {
+        "chamados": 57,
+        "resolvidos": 46,
+        "abertos": 11,
+        "taxa_resolucao_pct": 80.7,
+        "tempo_medio_resolucao_h": 16.24,
+        "sla_cumprido_pct": 78.3,
+        "satisfacao_media": 4.33
+      }
+    }
+  },
+  "insights": [
+    {
+      "titulo": "Demanda concentrada em poucas categorias",
+      "evidencia": "Sistema lento (43) e Acesso e senha (40) somam 83 de 240 chamados (34,6%).",
+      "acao": "Atacar a causa raiz dessas duas categorias (base de conhecimento, autoatendimento e checklist de triagem) reduz mais volume do que melhorias genéricas na operação inteira."
+    },
+    {
+      "titulo": "SLA fraco justamente na prioridade Crítica",
+      "evidencia": "Só 66,7% dos 9 chamados de prioridade Crítica resolvidos cumpriram o SLA e ainda há 8 abertos nessa prioridade.",
+      "acao": "Criar fila expressa com dono e alerta antes do vencimento (ex.: 50% e 80% do SLA) e revisar se a classificação de prioridade na triagem está correta."
+    },
+    {
+      "titulo": "SLA fraco justamente na prioridade Alta",
+      "evidencia": "Só 72,5% dos 40 chamados de prioridade Alta resolvidos cumpriram o SLA e ainda há 10 abertos nessa prioridade.",
+      "acao": "Criar fila expressa com dono e alerta antes do vencimento (ex.: 50% e 80% do SLA) e revisar se a classificação de prioridade na triagem está correta."
+    },
+    {
+      "titulo": "Categorias que mais estouram o SLA",
+      "evidencia": "Menores cumprimentos de SLA: Acesso e senha (70%), Rede/Wi-Fi (70,4%), Impressora (72,7%).",
+      "acao": "Mapear onde esses chamados esperam (fila, aprovação, peça, retorno do usuário) e criar roteiro de primeiro atendimento para cada uma; se a espera for externa, registrar o motivo no chamado."
+    },
+    {
+      "titulo": "Backlog envelhecido",
+      "evidencia": "43 de 60 chamados abertos têm mais de 30 dias (idade média 45,13 dias, máxima 82 dias na data de referência 2026-12-23).",
+      "acao": "Mutirão de backlog começando pelos mais antigos e pelos de maior prioridade, com decisão explícita para cada um: resolver, escalar com prazo ou fechar com retorno ao usuário."
+    },
+    {
+      "titulo": "Fila aberta concentrada em uma equipe",
+      "evidencia": "N1 concentra 19 dos 60 chamados abertos, com taxa de resolução de 71,6%.",
+      "acao": "Rebalancear a distribuição ou reforçar temporariamente essa fila e revisar os escalados dela antes de abrir novos atendimentos."
+    },
+    {
+      "titulo": "Estourar o SLA custa satisfação",
+      "evidencia": "Satisfação média de 4,39/5 dentro do SLA contra 4,19/5 fora dele (32 resolvidos fora do prazo).",
+      "acao": "Priorizar aviso proativo ao usuário quando o prazo estiver em risco: mesmo sem resolver, comunicação reduz o impacto percebido do atraso."
+    },
+    {
+      "titulo": "Base consistente para medir SLA",
+      "evidencia": "Nenhuma divergência entre o campo sla_cumprido e a regra tempo_resolucao_h <= sla_h nos chamados resolvidos.",
+      "acao": "Manter essa conferência automática na rotina: indicador confiável é pré-requisito para cobrar meta de qualquer equipe."
+    }
+  ],
+  "recomendacoes": [
+    "Revisar diariamente a fila por prioridade e idade (não só por ordem de chegada), começando por Crítica/Alta perto do vencimento do SLA.",
+    "Registrar motivo de espera em todo chamado parado (usuário, fornecedor, aprovação) para separar atraso da equipe de atraso externo na próxima análise.",
+    "Publicar roteiros curtos de primeiro atendimento para as categorias de maior volume e medir se o volume repetido cai no mês seguinte.",
+    "Zerar ou decidir todos os chamados abertos há mais de 30 dias em um mutirão com prazo e dono por chamado.",
+    "Implantar alertas em 50% e 80% do SLA para prioridades Crítica e Alta, com escalonamento automático ao vencer 80% sem primeira resposta.",
+    "Repetir esta análise a cada fechamento de mês com a mesma base de cálculo, comparando taxa de resolução, SLA por prioridade e idade do backlog."
+  ]
+}
