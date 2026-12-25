@@ -67,7 +67,12 @@ class Chamado:
 
     @property
     def dentro_do_sla(self) -> bool:
-        return self.sla_cumprido == "Sim"
+        # Recalcula pela regra tempo <= SLA; o campo sla_cumprido do CSV
+        # é só conferência de qualidade, nunca fonte do KPI.
+        return (
+            self.tempo_resolucao_h is not None
+            and self.tempo_resolucao_h <= self.sla_h
+        )
 
     def aberto_vencido(self, referencia: date) -> bool:
         """Aberto cuja idade na referência já passou do SLA.
@@ -220,7 +225,7 @@ def calcular_kpis(chamados: list[Chamado], referencia: date | None = None) -> di
         1
         for c in resolvidos
         if c.tempo_resolucao_h is not None
-        and (c.tempo_resolucao_h <= c.sla_h) != c.dentro_do_sla
+        and (c.tempo_resolucao_h <= c.sla_h) != (c.sla_cumprido == "Sim")
     )
 
     por_prioridade = _agrupar(chamados, lambda c: c.prioridade)

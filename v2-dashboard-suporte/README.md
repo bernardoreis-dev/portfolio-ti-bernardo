@@ -24,7 +24,7 @@ python3 analise_suporte.py
 # relatorios/rejeitados_limpeza.csv (5 limpos, 9 rejeitados com motivo)
 python3 limpar_chamados.py
 
-# Testes automatizados (28 testes: análise + limpeza, valores calculados à mão)
+# Testes automatizados (29 testes: análise + limpeza, valores calculados à mão)
 python3 -m unittest discover -s tests -v
 ```
 
