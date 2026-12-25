@@ -19,8 +19,14 @@ a biblioteca padrão** (sem `pip install`, sem framework externo).
 - **Regras de negócio simples:** formato de e-mail, lista não vazia.
 - **Robustez do cliente:** timeout simulado, falha de conexão simulada,
   corpo não-JSON, `Content-Type` errado e tempo de resposta acima do limite.
-- **Prova de envio:** o mock registra método, URL, headers, payload e
-  timeout de cada chamada, e os testes conferem o que foi realmente enviado.
+  JSON é estrito: `NaN`, `Infinity`, `-Infinity` (e overflow como `1e999`)
+  levantam `InvalidJsonError`; números finitos seguem válidos.
+- **Query string no mock:** a rota inclui a query — `/posts?userId=1` e
+  `/posts?userId=2` são rotas diferentes, rota sem query não casa com
+  requisição com query, e a ordem dos parâmetros não importa.
+- **Prova de envio:** o mock registra método, URL, caminho, query, headers,
+  payload e timeout de cada chamada, e os testes conferem o que foi
+  realmente enviado.
 
 ## Estrutura
 
@@ -51,7 +57,7 @@ python -m unittest discover -s tests -v
 python -m unittest tests.test_api_contract -v
 ```
 
-Saída esperada: todos os testes `ok`, terminando com `OK`.
+Saída esperada: `Ran 29 tests`, todos `ok`, terminando com `OK`.
 
 Smoke test manual (opcional, **acessa a internet** e não faz parte da suíte):
 
@@ -89,4 +95,4 @@ python scripts/smoke_jsonplaceholder.py
 
 - Parametrizar cenários a partir de CSV/JSON (matriz de casos da v1).
 - Adicionar relatório HTML/JUnit para CI.
-- Cobrir paginação, filtros e cabeçalhos de cache quando a API alvo tiver.
+- Cobrir paginação e cabeçalhos de cache quando a API alvo tiver.

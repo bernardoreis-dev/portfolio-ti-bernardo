@@ -15,16 +15,18 @@ timeout), sem depender da disponibilidade de um serviço externo.
 
 **Dentro:** GET/POST/PUT/DELETE, status, schema, campos obrigatórios, tipos,
 objeto aninhado, e-mail, lista, `Content-Type`, tempo de resposta, corpo
-não-JSON, vazamento de erro interno, timeout e falha de conexão simulados.
+não-JSON, constantes não finitas (`NaN`/`Infinity`), query string no mock,
+vazamento de erro interno, timeout e falha de conexão simulados.
 
 **Fora:** autenticação/autorização, carga/performance real, testes de UI,
 validação completa de JSON Schema e qualquer sistema produtivo.
 
 ## Estratégia
 
-- **Mock de transporte** (`MockTransport`): rotas registradas devolvem
-  respostas/exceções controladas e registram cada chamada para conferência
-  de método, URL, headers, payload e timeout.
+- **Mock de transporte** (`MockTransport`): rotas registradas por
+  caminho+query (ordem dos parâmetros não importa; query diferente é rota
+  diferente) devolvem respostas/exceções controladas e registram cada
+  chamada para conferência de método, URL, query, headers, payload e timeout.
 - **Validadores reutilizáveis** com mensagens no formato de relatório de
   defeito (campo, esperado, recebido).
 - **Smoke manual separado** contra a API pública, fora da suíte, para não
@@ -59,10 +61,14 @@ validação completa de JSON Schema e qualquer sistema produtivo.
 | CT-23 | Lista vazia / item inválido | Contrato | Falha com índice do item |
 | CT-24 | Schema genérico reutilizável | Unidade | Aceita válido, rejeita tipo errado |
 | CT-25 | Status inesperado | Diagnóstico | Mensagem traz esperado/recebido e corpo |
+| CT-26 | Mock distingue query string | Mock/Contrato | `?userId=1` casa; `?userId=2` e rota sem query + query retornam 404 |
+| CT-27 | Query com parâmetros fora de ordem | Mock | Mesmos pares (incl. repetidos) em outra ordem casam a rota |
+| CT-28 | JSON com `NaN`/`Infinity`/`-Infinity`/`1e999` | Contrato | `InvalidJsonError` (JSON estrito, sem constantes não finitas) |
+| CT-29 | JSON com números finitos | Contrato | Inteiro, decimal e notação científica válidos são aceitos |
 
 ## Critérios de aceite da suíte
 
-- Todos os testes passam com `python -m unittest discover -s tests -v`.
+- Todos os 29 testes passam com `python -m unittest discover -s tests -v`.
 - Nenhum teste unitário acessa a rede (determinístico, roda offline).
 - Falhas de contrato produzem mensagem acionável, reaproveitável em
   relatório de defeito.
