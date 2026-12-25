@@ -1,0 +1,4 @@
+# Segredos locais e evidências brutas não devem ser versionados.
+.env
+evidencias-brutas/
+*.log

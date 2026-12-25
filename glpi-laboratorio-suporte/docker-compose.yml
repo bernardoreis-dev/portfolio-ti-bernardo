@@ -1,0 +1,40 @@
+# Laboratório GLPI local — adaptado do exemplo oficial glpi-project/docker-images.
+# Status: executado em laboratório local em 25/12/2026 (GLPI 12.0.3).
+# Segurança: GLPI só em 127.0.0.1:8080; banco sem porta publicada no Windows.
+# Antes de subir: copie .env.example para .env e troque a senha do banco.
+
+name: glpi-lab
+
+services:
+  glpi:
+    # Imagem oficial do projeto GLPI. A tag latest segue o exemplo oficial;
+    # registre a versão realmente instalada durante a execução.
+    image: "glpi/glpi:latest"
+    restart: "no"
+    volumes:
+      # Volume nomeado evita problema de permissão no host e preserva
+      # configuração/arquivos do GLPI entre paradas do laboratório.
+      - glpi_data:/var/glpi
+    env_file: .env
+    depends_on:
+      - db
+    ports:
+      # Somente este computador. Não remova o 127.0.0.1.
+      - "127.0.0.1:8080:80"
+
+  db:
+    # Banco do exemplo oficial. Sem "ports": o MySQL fica acessível apenas
+    # pela rede interna do Compose, pelo nome de serviço "db".
+    image: "mysql"
+    restart: "no"
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: ${GLPI_DB_NAME}
+      MYSQL_USER: ${GLPI_DB_USER}
+      MYSQL_PASSWORD: ${GLPI_DB_PASSWORD}
+
+volumes:
+  glpi_data:
+  db_data:
