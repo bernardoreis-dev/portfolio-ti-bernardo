@@ -1,35 +1,29 @@
 # Portfólio de TI — Bernardo da Costa Reis
 
-Projetos práticos, executáveis e testados para demonstrar competências em **suporte técnico, dados e QA júnior**.
+Técnico em Informática pelo Firjan SENAI Petrópolis (1.200h), jovem aprendiz como operador de caixa e buscando primeira oportunidade remota em suporte técnico, QA ou dados.
 
-Sou Técnico em Informática pelo Firjan SENAI Petrópolis (1.200h). As ferramentas estão em retomada prática; estes projetos mostram método, documentação, automação e raciocínio de operação sem alegar experiência profissional formal.
+Projetos de estudo com dados sintéticos, mocks e API pública; ferramentas em retomada prática, sem alegar experiência profissional formal em TI.
 
-## Projetos
+## Comece por aqui
 
-### 1. Dashboard de Operação de Suporte — Excel + SQL + Python
-- [`dashboard-suporte-sql-excel/`](dashboard-suporte-sql-excel/) — workbook com fórmulas e gráficos, base sintética de 240 chamados, CSV e cinco consultas SQL.
-- [`v2-dashboard-suporte/`](v2-dashboard-suporte/) — automação em Python somente com biblioteca padrão: validação da base, KPIs, mediana/p90, SLA, backlog, relatório Markdown/JSON, insights acionáveis e **16 testes automatizados**.
+### Suporte N1 — [Triagem e runbooks](suporte-saas-runbooks/)
+Simulador Python de triagem por categoria, impacto, urgência, prioridade P1–P4, SLA e escalonamento. São **17 testes**, incluindo regressões de frases reais: phishing/link suspeito escala para Segurança, link legítimo de redefinir senha expirado não escala, “caixa de entrada” é E-mail (não PDV), negação de urgência é respeitada e empresa inteira sem e-mail tem impacto máximo. Acompanham sete runbooks: login/MFA, sistema lento, API, impressora, rede/Wi-Fi/VPN, PDV/caixa e e-mail/phishing.
 
-### 2. QA de API REST — Postman + automação Python
-- [`qa-api-postman/`](qa-api-postman/) — coleção Postman, oito casos documentados e modelo de relatório de defeito.
-- [`v2-qa-api-automatizado/`](v2-qa-api-automatizado/) — testes de contrato em Python com mocks e plano de testes: status HTTP, schema/tipos, campos obrigatórios, 404, erro 500, timeout, JSON inválido e **25 testes automatizados** sem depender de rede.
+### QA — [Testes de contrato de API](v2-qa-api-automatizado/)
+Suíte Python com mocks e plano de testes: **25 testes** de status HTTP, schema/tipos, campos obrigatórios, 404, erro 500, timeout e JSON inválido, sem depender de rede.
+Versão inicial: [coleção Postman](qa-api-postman/), com oito casos/requisições e observação de melhoria sobre resposta 404 sem corpo padronizado.
 
-### 3. Suporte SaaS/N1 — triagem e runbooks
-- [`suporte-saas-runbooks/`](suporte-saas-runbooks/) — simulador Python de triagem por categoria, impacto, urgência, prioridade P1–P4, SLA e escalonamento, com **10 testes automatizados** e seis runbooks: login/MFA, sistema lento, erro de API, impressora, rede/Wi-Fi/VPN e PDV/caixa.
-
-### Resumo visual
-- `Portfolio-TI-Bernardo-da-Costa-Reis.pdf`
+### Dados — [Indicadores de operação de suporte](v2-dashboard-suporte/)
+Automação Python com validação/limpeza de CSV sujo, KPIs, mediana/p90, backlog, relatório e **28 testes**. Na base sintética de 240 chamados, o **SLA dos resolvidos é 82,2%** (148/180); incluindo os 60 abertos vencidos em 23/12/2026, o **SLA operacional cai para 61,7%** (148/240). Dezembro é mês parcial até 23/12.
+Versão inicial: [Excel + SQL](dashboard-suporte-sql-excel/), com workbook, `schema.sql`, tabelas `equipes`/`chamados` e consultas com JOIN.
 
 ## Qualidade
 
-São **51 testes automatizados** no total. O workflow em `.github/workflows/tests.yml` executa as três suítes Python no GitHub Actions a cada push ou pull request.
+São **70 testes automatizados** no total, executados pelo workflow em `.github/workflows/tests.yml` a cada push ou pull request.
 
-## Honestidade dos dados
+## Resumo e contato
 
-Os projetos usam **dados sintéticos, mocks e API pública de estudo**. Não há dados reais de clientes, sistemas produtivos nem alegação de experiência formal anterior em help desk, dados ou QA. O objetivo é demonstrar capacidade prática atual e evolução verificável.
-
-## Contato
-
+- `Portfolio-TI-Bernardo-da-Costa-Reis.pdf`
 - LinkedIn: https://www.linkedin.com/in/bernardo-da-costa-reis/
 - GitHub: https://github.com/bernardoreis-dev
 - E-mail: bernardodacostareis@gmail.com
