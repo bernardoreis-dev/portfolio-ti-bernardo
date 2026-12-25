@@ -1,0 +1,15 @@
+ Ticket_ID , DATA_ABERTURA , Categoria , Canal , Prioridade , Status , Equipe , Tempo_Resolucao_H , SLA_H , SLA_Cumprido , Satisfacao
+ tk-9001 , 2026-12-01 ,  acesso   e senha , portal , ALTA , resolvido , n1,"6,5",8,sim,5
+TK-9002,02/12/2026,REDE/WIFI,e-mail,media,EM ATENDIMENTO,infraestrutura,,24,em aberto,
+TK-9003,2026-12-03,Sistema lento,Telefone,Crítica,Resolvido,Sistemas,"3,0",4,Sim,4
+TK-9001,2026-12-04,Hardware,Portal,Baixa,Resolvido,N2,10,48,Sim,4
+TK-9004,31/02/2026,Software,Portal,Alta,Resolvido,Sistemas,2,8,Sim,5
+TK-9005,2026-12-05,,Portal,Média,Em atendimento,N1,,24,Em aberto,
+TK-9006,2026-12-06,Impressora,Presencial,Baixa,Resolvido,Infraestrutura,abc,48,Sim,3
+TK-9007,2026-12-07,PDV/Caixa,Telefone,Alta,Resolvido,N1,12,8,Sim,2
+TK-9008,2026-12-08,E-mail,Portal,Média,Resolvido,Sistemas,5,24,Sim,9
+TK-9009,2026-12-09,Hardware,Portal,Baixa,Aguardando usuário,N2,,48,,
+TK-9010,2026-12-10,Software,Portal,Urgente,Em atendimento,Sistemas,,24,Em aberto,
+TK-9011,2026-12-11,Acesso e senha,Portal,Alta,Escalado,N1,7,8,Em aberto,4
+,2026-12-12,Rede/Wi-Fi,Portal,Média,Em atendimento,Infraestrutura,,24,Em aberto,
+TK-9012,12-12-2026, impressora , PRESENCIAL , baixa , RESOLVIDO , infraestrutura,"20,25",48,SIM,4

@@ -1,0 +1,6 @@
+ticket_id,data_abertura,categoria,canal,prioridade,status,equipe,tempo_resolucao_h,sla_h,sla_cumprido,satisfacao
+TK-9001,2026-12-01,Acesso e senha,Portal,Alta,Resolvido,N1,6.5,8,Sim,5
+TK-9002,2026-12-02,Rede/Wi-Fi,E-mail,Média,Em atendimento,Infraestrutura,,24,Em aberto,
+TK-9003,2026-12-03,Sistema lento,Telefone,Crítica,Resolvido,Sistemas,3,4,Sim,4
+TK-9009,2026-12-09,Hardware,Portal,Baixa,Aguardando usuário,N2,,48,Em aberto,
+TK-9012,2026-12-12,Impressora,Presencial,Baixa,Resolvido,Infraestrutura,20.25,48,Sim,4
