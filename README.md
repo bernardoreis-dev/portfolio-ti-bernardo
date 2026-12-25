@@ -1,6 +1,6 @@
 # Portfólio de TI — Bernardo da Costa Reis
 
-Técnico em Informática pelo Firjan SENAI Petrópolis (1.200h), jovem aprendiz como operador de caixa e buscando primeira oportunidade remota em suporte técnico, QA ou dados.
+Técnico em Informática pelo Firjan SENAI Petrópolis (1.200h), jovem aprendiz como operador de caixa e buscando primeira oportunidade remota ou híbrida em Petrópolis, com foco em suporte técnico N1 e projetos em QA/dados.
 
 Projetos de estudo com dados sintéticos, mocks e API pública; ferramentas em retomada prática, sem alegar experiência profissional formal em TI.
 
@@ -14,12 +14,12 @@ Suíte Python com mocks e plano de testes: **25 testes** de status HTTP, schema/
 Versão inicial: [coleção Postman](qa-api-postman/), com oito casos/requisições e observação de melhoria sobre resposta 404 sem corpo padronizado.
 
 ### Dados — [Indicadores de operação de suporte](v2-dashboard-suporte/)
-Automação Python com validação/limpeza de CSV sujo, KPIs, mediana/p90, backlog, relatório e **28 testes**. Na base sintética de 240 chamados, o **SLA dos resolvidos é 82,2%** (148/180); incluindo os 60 abertos vencidos em 23/12/2026, o **SLA operacional cai para 61,7%** (148/240). Dezembro é mês parcial até 23/12.
+Automação Python com validação/limpeza de CSV sujo, KPIs, mediana/p90, backlog, relatório e **29 testes**. Na base sintética de 240 chamados, o **SLA dos resolvidos é 82,2%** (148/180); incluindo os 60 abertos vencidos em 23/12/2026, o **SLA operacional cai para 61,7%** (148/240). Dezembro é mês parcial até 23/12.
 Versão inicial: [Excel + SQL](dashboard-suporte-sql-excel/), com workbook, `schema.sql`, tabelas `equipes`/`chamados` e consultas com JOIN.
 
 ## Qualidade
 
-São **70 testes automatizados** no total, executados pelo workflow em `.github/workflows/tests.yml` a cada push ou pull request.
+São **71 testes automatizados** no total, executados pelo workflow em `.github/workflows/tests.yml` a cada push ou pull request.
 
 ## Resumo e contato
 
