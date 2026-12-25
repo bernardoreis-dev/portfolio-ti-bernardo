@@ -93,6 +93,40 @@ class TestCasosPositivos(unittest.TestCase):
         self.assertEqual(transport.last_call.url, "https://api.exemplo.test/posts/1")
         self.assertEqual(transport.last_call.timeout, 2.0)
 
+    def test_mock_distingue_query_string(self):
+        transport = (
+            MockTransport()
+            .add("GET", "/posts?userId=1", json_response(200, [SAMPLE_POST]))
+            .add("GET", "/users", json_response(200, [SAMPLE_USER]))
+        )
+        client = make_client(transport)
+
+        response = client.get("/posts?userId=1")
+        assert_status(response, 200)
+        self.assertEqual(response.json()[0]["userId"], 1)
+        self.assertEqual(transport.last_call.query, "userId=1")
+
+        # Mesma rota, filtro diferente: não pode reutilizar a resposta.
+        response = client.get("/posts?userId=2")
+        assert_status(response, 404)
+        self.assertEqual(response.json(), {})
+
+        # Rota registrada sem query não casa silenciosamente com query.
+        response = client.get("/users?ativo=true")
+        assert_status(response, 404)
+
+    def test_mock_query_ignora_ordem_dos_parametros(self):
+        transport = MockTransport().add(
+            "GET",
+            "/posts?userId=1&ativo=true&tag=a&tag=b",
+            json_response(200, [SAMPLE_POST]),
+        )
+        response = make_client(transport).get(
+            "/posts?tag=b&ativo=true&tag=a&userId=1"
+        )
+        assert_status(response, 200)
+        self.assertEqual(response.json()[0]["id"], 1)
+
 
 class TestCasosNegativosHttp(unittest.TestCase):
     def test_post_inexistente_retorna_404(self):
@@ -146,6 +180,30 @@ class TestCasosNegativosHttp(unittest.TestCase):
             response.json()
         with self.assertRaises(ContractError):
             assert_content_type_json(response)
+
+    def test_json_com_constantes_nao_finitas_e_rejeitado(self):
+        # NaN/Infinity são extensões do json do Python, não JSON válido.
+        for corpo in (
+            b'{"valor": NaN}',
+            b'{"valor": Infinity}',
+            b'{"valor": -Infinity}',
+            b'{"valor": 1e999}',  # número JSON que transborda para inf
+        ):
+            with self.subTest(corpo=corpo):
+                response = raw_response(200, corpo, content_type="application/json")
+                with self.assertRaises(InvalidJsonError):
+                    response.json()
+
+    def test_json_com_numeros_finitos_continua_valido(self):
+        response = raw_response(
+            200,
+            b'{"inteiro": 1, "decimal": -0.5, "cientifico": 1e3}',
+            content_type="application/json",
+        )
+        self.assertEqual(
+            response.json(),
+            {"inteiro": 1, "decimal": -0.5, "cientifico": 1000.0},
+        )
 
     def test_resposta_lenta_acima_do_limite(self):
         transport = MockTransport().add(
