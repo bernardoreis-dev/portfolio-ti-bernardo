@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""Simulador transparente de triagem de chamados para suporte SaaS / Service Desk N1.
+
+Projeto de estudo de Bernardo da Costa Reis. Usa apenas a biblioteca padrão
+do Python e regras explícitas (sem machine learning e sem dados reais).
+
+A saída é uma recomendação de triagem: categoria, prioridade, SLA sugerido,
+fila responsável, necessidade de escalonamento e justificativas auditáveis.
+Ela não substitui o julgamento do analista nem as políticas da empresa.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+import unicodedata
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Iterable
+
+
+def normalizar(texto: str) -> str:
+    """Remove acentos, baixa a caixa e compacta espaços para comparar termos."""
+    texto = unicodedata.normalize("NFKD", texto or "")
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    texto = texto.lower()
+    texto = re.sub(r"[^a-z0-9/ ]+", " ", texto)
+    return re.sub(r"\s+", " ", texto).strip()
+
+
+# Ordem importa apenas como desempate: categorias operacionais específicas
+# aparecem antes de categorias genéricas.
+CATEGORIAS: dict[str, dict[str, object]] = {
+    "PDV/Caixa": {
+        "termos": [
+            "pdv", "caixa", "cupom fiscal", "nota fiscal", "leitor de codigo",
+            "pin pad", "pinpad", "gaveta de dinheiro", "nao vende", "sem vender",
+            "fechamento de caixa", "sangria", "tef",
+        ],
+        "fila": "Suporte N1 — Operação/PDV",
+        "runbook": "runbooks/06-pdv-caixa.md",
+    },
+    "API/Integração": {
+        "termos": [
+            "api", "integracao", "webhook", "endpoint", "http 400", "http 401",
+            "http 403", "http 404", "http 409", "http 422", "http 500",
+            "http 502", "http 503", "timeout na integracao", "payload",
+            "json invalido", "token expirado", "sincronizacao",
+        ],
+        "fila": "Suporte N1 — Integrações",
+        "runbook": "runbooks/03-erro-api-integracao.md",
+    },
+    "Acesso e senha": {
+        "termos": [
+            "senha", "login", "logar", "acesso negado", "usuario bloqueado",
+            "conta bloqueada", "autenticacao", "mfa", "dois fatores", "2fa",
+            "permissao", "sem permissao", "esqueci minha senha", "redefinir senha",
+        ],
+        "fila": "Suporte N1 — Acesso",
+        "runbook": "runbooks/01-login-senha.md",
+    },
+    "Impressora": {
+        "termos": [
+            "impressora", "imprimir", "impressao", "spooler", "fila de impressao",
+            "etiqueta", "papel atolado", "toner", "scanner nao imprime",
+        ],
+        "fila": "Suporte N1 — Periféricos",
+        "runbook": "runbooks/04-impressora.md",
+    },
+    "Rede/Wi-Fi": {
+        "termos": [
+            "wifi", "wi fi", "rede", "internet caiu", "sem internet", "dns",
+            "vpn", "roteador", "switch", "cabo de rede", "ping", "latencia de rede",
+            "nao conecta",
+        ],
+        "fila": "Suporte N1 — Rede",
+        "runbook": "runbooks/05-rede-wifi.md",
+    },
+    "Sistema lento": {
+        "termos": [
+            "lento", "lentidao", "travando", "congelando", "demora para abrir",
+            "carregando", "performance", "tela branca", "timeout", "muito devagar",
+        ],
+        "fila": "Suporte N1 — Aplicação",
+        "runbook": "runbooks/02-sistema-lento.md",
+    },
+    "Software/Outros": {
+        "termos": [],
+        "fila": "Suporte N1 — Triagem geral",
+        "runbook": "README.md",
+    },
+}
+
+# Impacto: quantas pessoas/operações foram atingidas.
+IMPACTO_TERMOS: dict[int, list[str]] = {
+    3: [
+        "todos", "toda a loja", "toda a empresa", "operacao parada",
+        "ninguem consegue", "todos os caixas", "sistema fora do ar",
+        "indisponivel para todos", "filial inteira", "sem vender",
+    ],
+    2: [
+        "equipe", "setor", "alguns usuarios", "varios usuarios", "loja",
+        "departamento", "grupo", "dois caixas", "tres caixas",
+    ],
+    1: [
+        "somente eu", "so eu", "meu usuario", "minha maquina", "um usuario",
+        "apenas um", "meu computador", "um caixa", "uma estacao",
+    ],
+}
+
+# Urgência: existe prazo ou bloqueio imediato?
+URGENCIA_TERMOS: dict[int, list[str]] = {
+    3: [
+        "urgente", "agora", "imediatamente", "cliente esperando",
+        "fila no caixa", "nao consigo trabalhar", "parado", "critico",
+        "prazo vencendo hoje", "fechamento hoje",
+    ],
+    2: [
+        "hoje", "atrapalhando", "bloqueia meu trabalho", "preciso finalizar",
+        "ainda consigo trabalhar com dificuldade",
+    ],
+    1: [
+        "sem pressa", "quando possivel", "duvida", "melhoria", "sugestao",
+        "consigo trabalhar normalmente",
+    ],
+}
+
+SINAIS_ESCALONAMENTO = [
+    "vazamento de dados", "dados de clientes expostos", "suspeita de invasao",
+    "ransomware", "fraude", "cobranca duplicada", "pagamento duplicado",
+    "perda de dados", "banco de dados corrompido", "todos os caixas",
+    "operacao parada", "sistema fora do ar", "erro 500 para todos",
+]
+
+# SLA apenas ilustrativo para o simulador: primeira resposta / solução-alvo.
+SLA_POR_PRIORIDADE: dict[str, dict[str, object]] = {
+    "P1 — Crítica": {"primeira_resposta_h": 0.5, "solucao_alvo_h": 4},
+    "P2 — Alta": {"primeira_resposta_h": 2, "solucao_alvo_h": 8},
+    "P3 — Média": {"primeira_resposta_h": 8, "solucao_alvo_h": 24},
+    "P4 — Baixa": {"primeira_resposta_h": 24, "solucao_alvo_h": 72},
+}
+
+
+@dataclass(frozen=True)
+class Chamado:
+    id: str
+    titulo: str
+    descricao: str
+    solicitante: str = ""
+    canal: str = ""
+
+
+@dataclass(frozen=True)
+class ResultadoTriagem:
+    id: str
+    categoria: str
+    prioridade: str
+    impacto: int
+    urgencia: int
+    primeira_resposta_h: float
+    solucao_alvo_h: int
+    fila_sugerida: str
+    runbook: str
+    escalar: bool
+    destino_escalonamento: str
+    justificativas: list[str]
+    proximos_passos: list[str]
+
+
+def _termos_encontrados(texto_normalizado: str, termos: Iterable[str]) -> list[str]:
+    encontrados: list[str] = []
+    texto_com_limites = f" {texto_normalizado} "
+    for termo in termos:
+        termo_norm = normalizar(termo)
+        # Termos curtos (ex.: api, pdv, mfa) exigem palavra inteira para
+        # evitar falso positivo dentro de outra palavra.
+        if len(termo_norm) <= 3:
+            if f" {termo_norm} " in texto_com_limites:
+                encontrados.append(termo)
+        elif termo_norm in texto_normalizado:
+            encontrados.append(termo)
+    return encontrados
+
+
+def classificar_categoria(texto: str) -> tuple[str, list[str]]:
+    """Classifica pela maior quantidade de termos; desempata pela ordem do mapa."""
+    texto_norm = normalizar(texto)
+    melhor_categoria = "Software/Outros"
+    melhores_termos: list[str] = []
+
+    for categoria, config in CATEGORIAS.items():
+        termos = _termos_encontrados(texto_norm, config["termos"])  # type: ignore[arg-type]
+        if len(termos) > len(melhores_termos):
+            melhor_categoria = categoria
+            melhores_termos = termos
+
+    return melhor_categoria, melhores_termos
+
+
+def pontuar_dimensao(texto: str, mapa: dict[int, list[str]], padrao: int = 1) -> tuple[int, list[str]]:
+    """Retorna a maior pontuação encontrada e os termos que a sustentam."""
+    texto_norm = normalizar(texto)
+    for pontos in sorted(mapa, reverse=True):
+        termos = _termos_encontrados(texto_norm, mapa[pontos])
+        if termos:
+            return pontos, termos
+    return padrao, []
+
+
+def definir_prioridade(impacto: int, urgencia: int) -> str:
+    """Matriz impacto × urgência, cada dimensão de 1 a 3."""
+    if not (1 <= impacto <= 3 and 1 <= urgencia <= 3):
+        raise ValueError("impacto e urgência devem estar entre 1 e 3")
+
+    matriz = {
+        (3, 3): "P1 — Crítica",
+        (3, 2): "P1 — Crítica",
+        (2, 3): "P2 — Alta",
+        (3, 1): "P2 — Alta",
+        (2, 2): "P3 — Média",
+        (1, 3): "P2 — Alta",
+        (2, 1): "P3 — Média",
+        (1, 2): "P3 — Média",
+        (1, 1): "P4 — Baixa",
+    }
+    return matriz[(impacto, urgencia)]
+
+
+def _destino_escalonamento(categoria: str, texto_norm: str) -> str:
+    if any(termo in texto_norm for termo in [
+        "vazamento", "invasao", "ransomware", "fraude", "dados expostos",
+    ]):
+        return "Segurança da Informação + N2 (imediato)"
+    if categoria == "API/Integração":
+        return "N2 — Integrações/Engenharia"
+    if categoria == "Rede/Wi-Fi":
+        return "N2 — Infraestrutura/Rede"
+    if categoria == "PDV/Caixa":
+        return "N2 — Operação/PDV + responsável da loja"
+    return "N2 — Aplicação"
+
+
+def triar(chamado: Chamado) -> ResultadoTriagem:
+    texto = f"{chamado.titulo}. {chamado.descricao}"
+    texto_norm = normalizar(texto)
+
+    categoria, termos_categoria = classificar_categoria(texto)
+    impacto, termos_impacto = pontuar_dimensao(texto, IMPACTO_TERMOS, padrao=1)
+    urgencia, termos_urgencia = pontuar_dimensao(texto, URGENCIA_TERMOS, padrao=1)
+    prioridade = definir_prioridade(impacto, urgencia)
+    sla = SLA_POR_PRIORIDADE[prioridade]
+
+    sinais = _termos_encontrados(texto_norm, SINAIS_ESCALONAMENTO)
+    escalar = prioridade == "P1 — Crítica" or bool(sinais)
+    destino = _destino_escalonamento(categoria, texto_norm) if escalar else "Não escalar nesta etapa"
+
+    justificativas: list[str] = []
+    if termos_categoria:
+        justificativas.append(
+            f"Categoria {categoria}: termos encontrados: {', '.join(termos_categoria)}."
+        )
+    else:
+        justificativas.append(
+            "Categoria Software/Outros: nenhum termo conhecido foi encontrado; confirmar manualmente."
+        )
+
+    if termos_impacto:
+        justificativas.append(f"Impacto {impacto}/3: {', '.join(termos_impacto)}.")
+    else:
+        justificativas.append("Impacto 1/3 por padrão: alcance não informado; perguntar quantos usuários foram afetados.")
+
+    if termos_urgencia:
+        justificativas.append(f"Urgência {urgencia}/3: {', '.join(termos_urgencia)}.")
+    else:
+        justificativas.append("Urgência 1/3 por padrão: prazo/bloqueio não informado; confirmar com o solicitante.")
+
+    justificativas.append(
+        f"Prioridade {prioridade} pela matriz impacto {impacto} × urgência {urgencia}."
+    )
+    if sinais:
+        justificativas.append(f"Sinal de escalonamento: {', '.join(sinais)}.")
+    elif escalar:
+        justificativas.append("Escalonamento recomendado porque a prioridade calculada é P1.")
+    else:
+        justificativas.append("Sem sinal imediato de escalonamento; seguir o runbook no N1 e reavaliar.")
+
+    config = CATEGORIAS[categoria]
+    proximos_passos = [
+        "Confirmar impacto, urgência e se existe alternativa temporária (workaround).",
+        f"Seguir o runbook indicado: {config['runbook']}.",
+        "Registrar horário, usuário/estação afetados, mensagem de erro literal e evidências sem dados sensíveis.",
+    ]
+    if escalar:
+        proximos_passos.append(f"Escalonar para {destino} com resumo, evidências e o que já foi testado.")
+    else:
+        proximos_passos.append("Se o runbook não resolver ou o impacto crescer, reclassificar e escalar com as evidências.")
+
+    return ResultadoTriagem(
+        id=chamado.id,
+        categoria=categoria,
+        prioridade=prioridade,
+        impacto=impacto,
+        urgencia=urgencia,
+        primeira_resposta_h=float(sla["primeira_resposta_h"]),
+        solucao_alvo_h=int(sla["solucao_alvo_h"]),
+        fila_sugerida=str(config["fila"]),
+        runbook=str(config["runbook"]),
+        escalar=escalar,
+        destino_escalonamento=destino,
+        justificativas=justificativas,
+        proximos_passos=proximos_passos,
+    )
+
+
+def ler_chamados_csv(caminho: Path) -> list[Chamado]:
+    with caminho.open("r", encoding="utf-8-sig", newline="") as arquivo:
+        leitor = csv.DictReader(arquivo)
+        obrigatorias = {"id", "titulo", "descricao"}
+        if leitor.fieldnames is None or not obrigatorias.issubset(set(leitor.fieldnames)):
+            raise ValueError(
+                "CSV precisa das colunas id,titulo,descricao "
+                "(solicitante e canal são opcionais)."
+            )
+        return [
+            Chamado(
+                id=(linha.get("id") or "").strip(),
+                titulo=(linha.get("titulo") or "").strip(),
+                descricao=(linha.get("descricao") or "").strip(),
+                solicitante=(linha.get("solicitante") or "").strip(),
+                canal=(linha.get("canal") or "").strip(),
+            )
+            for linha in leitor
+            if any((valor or "").strip() for valor in linha.values())
+        ]
+
+
+def imprimir_resultados(resultados: list[ResultadoTriagem]) -> None:
+    for resultado in resultados:
+        print(f"\n[{resultado.id}] {resultado.categoria} | {resultado.prioridade}")
+        print(
+            f"  Impacto {resultado.impacto}/3 · Urgência {resultado.urgencia}/3 · "
+            f"1ª resposta {resultado.primeira_resposta_h:g}h · solução-alvo {resultado.solucao_alvo_h}h"
+        )
+        print(f"  Fila: {resultado.fila_sugerida}")
+        print(f"  Runbook: {resultado.runbook}")
+        print(
+            "  Escalar: "
+            + (f"sim → {resultado.destino_escalonamento}" if resultado.escalar else "não nesta etapa")
+        )
+        for justificativa in resultado.justificativas:
+            print(f"  - {justificativa}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Triagem transparente de chamados sintéticos de suporte SaaS/N1."
+    )
+    parser.add_argument(
+        "csv",
+        nargs="?",
+        default=str(Path(__file__).with_name("exemplos_chamados_sinteticos.csv")),
+        help="CSV com id,titulo,descricao (padrão: exemplos sintéticos do projeto)",
+    )
+    parser.add_argument("--json", action="store_true", help="emite JSON em vez de texto")
+    args = parser.parse_args(argv)
+
+    try:
+        chamados = ler_chamados_csv(Path(args.csv))
+    except (OSError, ValueError) as erro:
+        print(f"Erro ao ler chamados: {erro}", file=sys.stderr)
+        return 2
+
+    resultados = [triar(chamado) for chamado in chamados]
+    if args.json:
+        print(json.dumps([asdict(r) for r in resultados], ensure_ascii=False, indent=2))
+    else:
+        print("SIMULADOR DE TRIAGEM — dados sintéticos, regras transparentes")
+        imprimir_resultados(resultados)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,13 @@
+id,titulo,descricao,solicitante,canal
+SIM-001,Usuário bloqueado no login,"Somente eu não consigo logar; aparece usuário bloqueado depois de trocar a senha. Preciso finalizar um relatório hoje.",Usuária fictícia A,Portal
+SIM-002,Sistema muito lento para a equipe,"O sistema está lento e travando para a equipe do setor desde as 9h. Ainda consigo trabalhar com dificuldade.",Usuário fictício B,Chat
+SIM-003,API retornando HTTP 500 para todos,"A integração parou e a API retorna HTTP 500 para todos. A operação parada depende da sincronização agora.",Equipe fictícia de operações,Telefone
+SIM-004,Impressora de etiquetas não imprime,"A impressora mostra papel atolado, mas não há papel preso. Somente eu uso essa estação e consigo trabalhar normalmente.",Usuária fictícia C,Portal
+SIM-005,Wi-Fi caiu na filial,"Sem internet e o Wi-Fi caiu para toda a loja. Ninguém consegue acessar o sistema e há cliente esperando.",Loja fictícia 01,Telefone
+SIM-006,PDV não finaliza venda,"Um caixa não finaliza o cupom fiscal e o pin pad não responde. Há fila no caixa e preciso de ajuda agora.",Operador fictício D,Chat
+SIM-007,Token da integração expirado,"O webhook recebe HTTP 401 e a mensagem diz token expirado. Alguns usuários percebem atraso na sincronização hoje.",Analista fictícia E,Portal
+SIM-008,Dúvida sobre permissão,"Sem pressa: como solicito permissão de leitura para um relatório? Consigo trabalhar normalmente.",Usuário fictício F,E-mail
+SIM-009,Tela branca ao abrir relatório,"Minha máquina mostra tela branca e demora para abrir o relatório. Bloqueia meu trabalho porque preciso finalizar hoje.",Usuária fictícia G,Chat
+SIM-010,Fila de impressão presa,"A fila de impressão do setor está presa e vários usuários não imprimem. Atrapalhando o fechamento hoje.",Setor fictício H,Portal
+SIM-011,VPN não conecta,"Somente eu não consigo conectar na VPN; aparece erro de autenticação. Não consigo trabalhar de casa e é urgente.",Usuário fictício I,Telefone
+SIM-012,Sugestão de melhoria,"Sugestão de melhoria sem pressa: incluir filtro por data na tela de consulta. Consigo trabalhar normalmente.",Usuária fictícia J,E-mail
