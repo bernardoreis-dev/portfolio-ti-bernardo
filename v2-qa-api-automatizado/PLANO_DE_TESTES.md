@@ -15,7 +15,8 @@ timeout), sem depender da disponibilidade de um serviço externo.
 
 **Dentro:** GET/POST/PUT/DELETE, status, schema, campos obrigatórios, tipos,
 objeto aninhado, e-mail, lista, `Content-Type`, tempo de resposta, corpo
-não-JSON, constantes não finitas (`NaN`/`Infinity`), query string no mock,
+não-JSON, constantes não finitas (`NaN`/`Infinity`), inteiro JSON acima do
+limite defensivo de 1.000 dígitos, query string no mock,
 vazamento de erro interno, timeout e falha de conexão simulados.
 
 **Fora:** autenticação/autorização, carga/performance real, testes de UI,
@@ -65,10 +66,12 @@ validação completa de JSON Schema e qualquer sistema produtivo.
 | CT-27 | Query com parâmetros fora de ordem | Mock | Mesmos pares (incl. repetidos) em outra ordem casam a rota |
 | CT-28 | JSON com `NaN`/`Infinity`/`-Infinity`/`1e999` | Contrato | `InvalidJsonError` (JSON estrito, sem constantes não finitas) |
 | CT-29 | JSON com números finitos | Contrato | Inteiro, decimal e notação científica válidos são aceitos |
+| CT-30 | JSON com inteiro de 5.000 dígitos | Robustez | `InvalidJsonError` controlado, sem vazar `ValueError` do Python |
+| CT-31 | JSON com inteiro grande razoável (100 dígitos) | Contrato | Aceito sem perda, positivo e negativo, dentro do limite de 1.000 dígitos |
 
 ## Critérios de aceite da suíte
 
-- Todos os 29 testes passam com `python -m unittest discover -s tests -v`.
+- Todos os 31 testes passam com `python -m unittest discover -s tests -v`.
 - Nenhum teste unitário acessa a rede (determinístico, roda offline).
 - Falhas de contrato produzem mensagem acionável, reaproveitável em
   relatório de defeito.

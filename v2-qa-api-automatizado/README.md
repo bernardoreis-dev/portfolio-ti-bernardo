@@ -20,7 +20,10 @@ a biblioteca padrão** (sem `pip install`, sem framework externo).
 - **Robustez do cliente:** timeout simulado, falha de conexão simulada,
   corpo não-JSON, `Content-Type` errado e tempo de resposta acima do limite.
   JSON é estrito: `NaN`, `Infinity`, `-Infinity` (e overflow como `1e999`)
-  levantam `InvalidJsonError`; números finitos seguem válidos.
+  levantam `InvalidJsonError`; números finitos seguem válidos. Inteiros têm
+  limite defensivo documentado de **1.000 dígitos** (`MAX_JSON_INTEGER_DIGITS`):
+  acima disso também é `InvalidJsonError` controlado, sem vazar o `ValueError`
+  do limite interno de conversão do Python.
 - **Query string no mock:** a rota inclui a query — `/posts?userId=1` e
   `/posts?userId=2` são rotas diferentes, rota sem query não casa com
   requisição com query, e a ordem dos parâmetros não importa.
@@ -57,7 +60,7 @@ python -m unittest discover -s tests -v
 python -m unittest tests.test_api_contract -v
 ```
 
-Saída esperada: `Ran 29 tests`, todos `ok`, terminando com `OK`.
+Saída esperada: `Ran 31 tests`, todos `ok`, terminando com `OK`.
 
 Smoke test manual (opcional, **acessa a internet** e não faz parte da suíte):
 
@@ -85,6 +88,9 @@ python scripts/smoke_jsonplaceholder.py
 
 ## Limitações conhecidas
 
+- Inteiro JSON com mais de 1.000 dígitos é sintaticamente possível, mas este
+  cliente o rejeita por política defensiva; uma API que realmente precise
+  disso deve transportar o valor como string.
 - Sem testes de autenticação/autorização (a API pública de estudos não exige).
 - Sem validação completa de JSON Schema (ex.: `format`, `enum`, padrões) —
   os validadores cobrem o essencial de contrato para nível júnior.
