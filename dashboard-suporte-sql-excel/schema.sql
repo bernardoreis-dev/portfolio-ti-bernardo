@@ -53,8 +53,8 @@ ON CONFLICT (nome) DO NOTHING;
 
 -- Staging: espelha o CSV (equipe como texto) para importação.
 -- Importe base_chamados_suporte.csv para cá com a ferramenta do
--- banco (COPY no PostgreSQL, .import no SQLite) e depois rode o
--- INSERT ... SELECT comentado abaixo.
+-- banco (COPY no PostgreSQL, .import no SQLite) e depois execute,
+-- nesta ordem, a validação de órfãos e a carga comentadas abaixo.
 CREATE TABLE IF NOT EXISTS chamados_importacao (
     ticket_id         TEXT,
     data_abertura     DATE,
@@ -69,8 +69,28 @@ CREATE TABLE IF NOT EXISTS chamados_importacao (
     satisfacao        INTEGER
 );
 
--- Carga staging -> modelo, resolvendo o nome da equipe para o id:
+-- 1) VALIDAÇÃO OBRIGATÓRIA DE ÓRFÃOS (executar após importar o CSV
+--    para o staging e ANTES da carga). Deve retornar ZERO linhas.
+--    Se retornar algum chamado, a equipe do CSV não existe em
+--    `equipes`: corrija o nome no staging ou cadastre a equipe e
+--    repita a validação. Não prossiga com órfãos.
 --
+-- SELECT i.ticket_id, i.equipe AS equipe_sem_cadastro
+-- FROM chamados_importacao AS i
+-- LEFT JOIN equipes AS e ON e.nome = i.equipe
+-- WHERE e.id IS NULL
+-- ORDER BY i.ticket_id;
+--
+-- 2) Carga staging -> modelo, resolvendo o nome da equipe para o id.
+--    O LEFT JOIN é proposital: se a validação acima for ignorada e
+--    houver órfão, e.id vem NULL e o NOT NULL de chamados.equipe_id
+--    aborta o INSERT inteiro (PostgreSQL e SQLite), sem carga
+--    parcial nem descarte silencioso. Não troque por JOIN/INNER JOIN
+--    nem acrescente WHERE e.id IS NOT NULL: isso esconderia o órfão.
+--    Em caso de erro dentro da transação, execute ROLLBACK, corrija
+--    o staging/equipes e repita desde a validação.
+--
+-- BEGIN;
 -- INSERT INTO chamados (
 --     ticket_id, data_abertura, categoria, canal, prioridade, status,
 --     equipe_id, tempo_resolucao_h, sla_h, sla_cumprido, satisfacao
@@ -79,4 +99,5 @@ CREATE TABLE IF NOT EXISTS chamados_importacao (
 --        i.prioridade, i.status, e.id, i.tempo_resolucao_h, i.sla_h,
 --        i.sla_cumprido, i.satisfacao
 -- FROM chamados_importacao AS i
--- JOIN equipes AS e ON e.nome = i.equipe;
+-- LEFT JOIN equipes AS e ON e.nome = i.equipe;
+-- COMMIT;

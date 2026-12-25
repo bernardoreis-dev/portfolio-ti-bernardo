@@ -12,7 +12,7 @@ Projeto prático de portfólio em **Excel + SQL**, criado para demonstrar análi
 ## Arquivos
 - `Dashboard-Suporte-Bernardo-da-Costa-Reis.xlsx` — dashboard com fórmulas vivas, valores calculados embutidos (recalculado no LibreOffice, então pré-visualizadores mostram os números) e gráficos. Na aba Dados, `data_abertura` é data real, não texto.
 - `base_chamados_suporte.csv` — base sintética com 240 chamados (2026-10-01 a 2026-12-23).
-- `schema.sql` — modelo relacional portátil (PostgreSQL/SQLite): tabela `equipes`, tabela `chamados` com chave estrangeira `equipe_id`, staging de importação e carga com JOIN resolvendo nome da equipe para id.
+- `schema.sql` — modelo relacional portátil (PostgreSQL/SQLite): tabela `equipes`, tabela `chamados` com chave estrangeira `equipe_id`, staging de importação, validação obrigatória de equipes órfãs (`LEFT JOIN ... WHERE e.id IS NULL`) e carga com `LEFT JOIN` que aborta em vez de descartar chamado sem equipe cadastrada.
 - `consultas.sql` — consultas de análise, incluindo JOIN com `equipes` e os dois SLAs.
 - `grafico-dashboard.png` — imagem dos gráficos do painel.
 
@@ -28,8 +28,9 @@ Dezembro/2026 tem chamados só até **23/12**. O volume dele (57) não é compar
 ## Como rodar o SQL
 1. Execute `schema.sql` no PostgreSQL ou SQLite (no SQLite: `PRAGMA foreign_keys = ON;`).
 2. Importe `base_chamados_suporte.csv` para a tabela de staging `chamados_importacao` (COPY no PostgreSQL, `.import` no SQLite).
-3. Rode o `INSERT ... SELECT` com JOIN comentado no fim do `schema.sql`.
-4. Execute `consultas.sql`; na consulta 7, rode só a variante do seu banco (7a PostgreSQL ou 7b SQLite), porque a aritmética de datas difere.
+3. Rode a validação de órfãos comentada no fim do `schema.sql` (`LEFT JOIN equipes ... WHERE e.id IS NULL`). Ela deve retornar zero linhas; se retornar algum chamado, corrija o nome da equipe no staging ou cadastre a equipe antes de continuar.
+4. Rode a carga `INSERT ... SELECT` com `LEFT JOIN` comentada logo depois da validação. Se um órfão escapar, `equipe_id` vem NULL e o `NOT NULL` aborta o INSERT inteiro, sem perda silenciosa nem carga parcial.
+5. Execute `consultas.sql`; na consulta 7, rode só a variante do seu banco (7a PostgreSQL ou 7b SQLite), porque a aritmética de datas difere.
 
 ## Observação honesta
 Os dados são sintéticos e o projeto é de estudo/portfólio. Ele demonstra método e ferramentas em retomada prática, não experiência profissional em uma operação real.
