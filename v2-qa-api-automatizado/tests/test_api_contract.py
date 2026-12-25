@@ -205,6 +205,28 @@ class TestCasosNegativosHttp(unittest.TestCase):
             {"inteiro": 1, "decimal": -0.5, "cientifico": 1000.0},
         )
 
+    def test_json_com_inteiro_gigante_vira_erro_controlado(self):
+        # Regressão: 5.000 dígitos estouravam o limite interno do Python e
+        # vazavam ValueError cru em vez de InvalidJsonError.
+        corpo = b'{"valor": ' + b"9" * 5000 + b"}"
+        response = raw_response(200, corpo, content_type="application/json")
+        with self.assertRaises(InvalidJsonError):
+            response.json()
+
+    def test_json_com_inteiro_grande_razoavel_continua_valido(self):
+        # 100 dígitos está muito além de IDs/contadores reais, mas dentro do
+        # limite documentado de 1.000 dígitos: deve ser aceito sem perda.
+        grande = "9" * 100
+        response = raw_response(
+            200,
+            f'{{"valor": {grande}, "negativo": -{grande}}}'.encode(),
+            content_type="application/json",
+        )
+        self.assertEqual(
+            response.json(),
+            {"valor": int(grande), "negativo": -int(grande)},
+        )
+
     def test_resposta_lenta_acima_do_limite(self):
         transport = MockTransport().add(
             "GET", "/posts/1", json_response(200, SAMPLE_POST, elapsed_seconds=3.5)
