@@ -115,6 +115,83 @@ class TestNegacaoContextual(unittest.TestCase):
         self.assertEqual(r.urgencia, 3)
 
 
+class TestNegacaoSubstantivosPonte(unittest.TestCase):
+    def test_sem_evidencia_de_fraude_nao_dispara_seguranca(self):
+        for texto in (
+            "Sem qualquer indício de fraude.",
+            "Sem evidência de fraude.",
+            "Sem suspeita de fraude.",
+            "Sem qualquer indício de vazamento de dados.",
+            "Sem registro de fraude.",
+            "Sem sinais de invasão.",
+            "Não há qualquer indício de fraude.",
+            "Sem qualquer tipo de evidência de fraude.",
+            "Sem vestígio de vazamento.",
+        ):
+            with self.subTest(texto=texto):
+                r = _triar(texto)
+                self.assertEqual(r.prioridade, "P4 — Baixa")
+                self.assertFalse(r.escalar)
+                self.assertNotIn("Segurança", r.destino_escalonamento)
+
+    def test_ponte_nao_apaga_afirmativa_em_outra_clausula(self):
+        r = _triar("Sem evidência de fraude, mas recebi link suspeito.")
+        self.assertTrue(r.escalar)
+        self.assertIn("Segurança", r.destino_escalonamento)
+
+        r = _triar("Sem indício de vazamento, mas houve fraude confirmada.")
+        self.assertTrue(r.escalar)
+        self.assertIn("Segurança", r.destino_escalonamento)
+
+        # Palavra de conteúdo quebra a ponte: "sem dúvida" afirma o fato.
+        r = _triar("Sem dúvida houve fraude.")
+        self.assertTrue(r.escalar)
+        self.assertIn("Segurança", r.destino_escalonamento)
+
+
+class TestIndisponibilidadeGeralPdv(unittest.TestCase):
+    def _assert_p1_pdv(self, texto):
+        r = _triar(texto)
+        self.assertEqual(r.categoria, "PDV/Caixa")
+        self.assertEqual(r.impacto, 3)
+        self.assertEqual(r.urgencia, 3)
+        self.assertEqual(r.prioridade, "P1 — Crítica")
+        self.assertTrue(r.escalar)
+        self.assertIn("Operação/PDV", r.destino_escalonamento)
+
+    def test_todos_os_pdvs_fora_do_ar_e_p1(self):
+        self._assert_p1_pdv("Todos os PDVs estão fora do ar.")
+
+    def test_nenhum_caixa_finaliza_venda_e_p1(self):
+        self._assert_p1_pdv("Nenhum caixa consegue finalizar uma venda.")
+
+    def test_variacoes_de_indisponibilidade_geral(self):
+        for texto in (
+            "Nenhum PDV consegue vender.",
+            "Nenhum caixa consegue operar.",
+            "Nenhum PDV consegue finalizar vendas.",
+            "Todos os caixas indisponíveis.",
+            "Todos os PDVs parados.",
+            "Todos os caixas estão fora do ar.",
+            "Loja sem nenhum caixa funcionando.",
+            "Não há nenhum caixa funcionando.",
+        ):
+            with self.subTest(texto=texto):
+                self._assert_p1_pdv(texto)
+
+    def test_um_caixa_fora_do_ar_nao_e_p1(self):
+        r = _triar("Um caixa fora do ar, os outros vendem.")
+        self.assertEqual(r.categoria, "PDV/Caixa")
+        self.assertEqual(r.impacto, 1)
+        self.assertNotEqual(r.prioridade, "P1 — Crítica")
+        self.assertFalse(r.escalar)
+
+    def test_nao_sao_todos_os_caixas_fora_do_ar(self):
+        r = _triar("Não são todos os caixas fora do ar, só um.")
+        self.assertEqual(r.impacto, 1)
+        self.assertFalse(r.escalar)
+
+
 class TestAcessoVocabulario(unittest.TestCase):
     def test_usuario_invalido_e_acesso_com_runbook_01(self):
         for texto in (
