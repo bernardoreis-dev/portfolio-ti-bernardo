@@ -31,16 +31,45 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", texto).strip()
 
 
+# Indisponibilidade geral de PDV/caixas: a operação de venda inteira parou.
+# As variantes são geradas por combinação (equipamento × ação/estado) para
+# cobrir formulações comuns do mesmo fato, sem decorar frases isoladas.
+# Um caixa só fora do ar NÃO entra aqui: continua impacto individual.
+FRASES_INDISPONIBILIDADE_GERAL_PDV = [
+    *(
+        f"nenhum {equipamento} consegue {acao}"
+        for equipamento in ("caixa", "pdv")
+        for acao in ("finalizar", "vender", "operar")
+    ),
+    *(
+        f"todos os {equipamento} {auxiliar}{estado}"
+        for equipamento in ("caixas", "pdvs")
+        for auxiliar in ("", "estao ", "ficaram ")
+        for estado in (
+            "fora do ar", "indisponiveis", "parados",
+            "sem funcionar", "nao funcionam", "nao vendem",
+        )
+    ),
+    "nenhum caixa funcionando", "nenhum pdv funcionando",
+    "nenhum caixa esta funcionando", "nenhum pdv esta funcionando",
+    "nenhum caixa funciona", "nenhum pdv funciona",
+    "sem nenhum caixa funcionando", "sem nenhum pdv funcionando",
+    "loja sem nenhum caixa funcionando", "loja sem nenhum pdv funcionando",
+    "nao ha nenhum caixa funcionando", "nao ha nenhum pdv funcionando",
+    "nao tem nenhum caixa funcionando", "nao tem nenhum pdv funcionando",
+]
+
 # Ordem importa apenas como desempate: categorias operacionais específicas
 # aparecem antes de categorias genéricas.
 CATEGORIAS: dict[str, dict[str, object]] = {
     "PDV/Caixa": {
         "termos": [
-            "pdv", "caixa", "caixas", "cupom fiscal", "nota fiscal", "leitor de codigo",
+            "pdv", "pdvs", "caixa", "caixas", "cupom fiscal", "nota fiscal", "leitor de codigo",
             "pin pad", "pinpad", "gaveta de dinheiro", "nao vende", "sem vender",
             "nao consigo vender", "nao consegue vender", "nao conseguem vender",
             "pdv indisponivel", "loja inteira",
             "fechamento de caixa", "sangria", "tef",
+            *FRASES_INDISPONIBILIDADE_GERAL_PDV,
         ],
         "fila": "Suporte N1 — Operação/PDV",
         "runbook": "runbooks/06-pdv-caixa.md",
@@ -115,11 +144,28 @@ CATEGORIAS: dict[str, dict[str, object]] = {
 NEGADORES = {"nao", "nunca", "jamais", "nem", "nenhum", "nenhuma", "ninguem", "sem"}
 FRONTEIRAS_DE_CLAUSULA = {"|", "mas", "porem", "entretanto", "contudo", "todavia"}
 # Palavras que podem ficar entre o negador e o termo sem quebrar o escopo
-# em construções mais longas ("não se trata de um vazamento").
+# em construções mais longas ("não se trata de um vazamento"). Inclui os
+# substantivos-ponte de relatos de ausência de evidência: "sem qualquer
+# indício de fraude", "sem evidência/suspeita/registro de vazamento" negam
+# o termo de segurança, não o afirmam. Palavras de conteúdo fora desta
+# lista (ex.: "dúvida" em "sem dúvida houve fraude") quebram o escopo.
 PONTE_DE_NEGACAO = {
+    # ligação, artigos, preposições e determinantes
     "e", "sao", "foi", "foram", "houve", "ha", "estou", "esta", "estao",
-    "era", "se", "trata", "de", "do", "da", "um", "uma", "nenhum",
-    "nenhuma", "sinal", "qualquer", "realmente",
+    "era", "se", "trata", "que", "de", "do", "da", "dos", "das",
+    "um", "uma", "nenhum", "nenhuma", "qualquer", "algum", "alguma",
+    "alguns", "algumas", "outro", "outra", "outros", "outras", "tipo",
+    "forma", "realmente",
+    # substantivos-ponte (ausência de evidência do fato)
+    "sinal", "sinais", "evidencia", "evidencias", "indicio", "indicios",
+    "suspeita", "suspeitas", "registro", "registros", "vestigio",
+    "vestigios", "prova", "provas", "relato", "relatos", "confirmacao",
+    "ocorrencia", "ocorrencias",
+    # qualificadores/particípios comuns dessas construções
+    "aparente", "aparentes", "concreto", "concreta", "claro", "clara",
+    "real", "reais", "encontrado", "encontrada", "identificado",
+    "identificada", "detectado", "detectada", "confirmado", "confirmada",
+    "relatado", "relatada",
 }
 
 SINAIS_SEGURANCA = [
@@ -134,6 +180,7 @@ IMPACTO_TERMOS: dict[int, list[str]] = {
         "ninguem consegue", "todos os caixas", "sistema fora do ar",
         "indisponivel para todos", "filial inteira", "sem vender",
         "ninguem na empresa", "loja inteira", "pdv indisponivel",
+        *FRASES_INDISPONIBILIDADE_GERAL_PDV,
     ],
     2: [
         "equipe", "setor", "alguns usuarios", "varios usuarios", "loja",
@@ -153,6 +200,7 @@ URGENCIA_TERMOS: dict[int, list[str]] = {
         "prazo vencendo hoje", "fechamento hoje", "nao consigo vender",
         "nao consegue vender", "nao conseguem vender", "pdv indisponivel",
         "sistema caiu",
+        *FRASES_INDISPONIBILIDADE_GERAL_PDV,
     ],
     2: [
         "hoje", "atrapalhando", "bloqueia meu trabalho", "preciso finalizar",
@@ -170,6 +218,7 @@ SINAIS_ESCALONAMENTO = [
     "perda de dados", "banco de dados corrompido", "todos os caixas",
     "operacao parada", "sistema fora do ar", "erro 500 para todos",
     "loja inteira", "pdv indisponivel",
+    *FRASES_INDISPONIBILIDADE_GERAL_PDV,
 ]
 
 # SLA ilustrativo: primeira resposta / solução-alvo. Solução-alvo alinhada à base
@@ -245,8 +294,11 @@ def _ocorrencia_negada(tokens: list[str], inicio: int) -> bool:
         if foco and foco[0] in {"so", "apenas", "somente"}:
             return False
         if token == "sem":
-            # "sem" só nega de perto: "sem vazamento", "sem sinal de fraude".
-            return len(intervenientes) <= 3 and all(
+            # "sem" nega de perto e só através de palavras-ponte:
+            # "sem vazamento", "sem qualquer indício de fraude",
+            # "sem qualquer tipo de evidência de fraude". Qualquer palavra
+            # de conteúdo no meio ("sem dúvida houve fraude") quebra o escopo.
+            return len(intervenientes) <= 5 and all(
                 t in PONTE_DE_NEGACAO for t in intervenientes
             )
         if len(intervenientes) <= 3:

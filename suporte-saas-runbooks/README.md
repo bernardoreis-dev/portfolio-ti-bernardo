@@ -45,13 +45,13 @@ python3 triagem_chamados.py --json
 python3 -m unittest discover -s tests -v
 ```
 
-Os **25 testes** cobrem normalização de acentos, classificação das categorias, incluindo E-mail com runbook próprio e acesso com “usuário inválido”, matriz de prioridade, SLA de chamado crítico, escalonamento por segurança, justificativas, integridade da base sintética e regressões de frases reais: loja inteira sem vender é P1 e escala para Operação/PDV, phishing clicado escala para Segurança, “caixa de entrada” não é PDV, palavra dentro de outra não conta (“shopping”/“redefinir” não são rede) e negação contextual é respeitada (“não são todos os caixas”, “não houve vazamento”, “não estou parado”, “não é urgente”) sem apagar afirmativas como “sem vender” e “não consegue vender”.
+Os **32 testes** cobrem normalização de acentos, classificação das categorias, incluindo E-mail com runbook próprio e acesso com “usuário inválido”, matriz de prioridade, SLA de chamado crítico, escalonamento por segurança, justificativas, integridade da base sintética e regressões de frases reais: loja inteira sem vender, “todos os PDVs estão fora do ar” e “nenhum caixa consegue finalizar uma venda” são P1 e escalam para Operação/PDV (mas “um caixa fora do ar, os outros vendem” continua individual), phishing clicado escala para Segurança, “caixa de entrada” não é PDV, palavra dentro de outra não conta (“shopping”/“redefinir” não são rede) e negação contextual é respeitada (“não são todos os caixas”, “não houve vazamento”, “não estou parado”, “não é urgente”, “sem qualquer indício de fraude”) sem apagar afirmativas como “sem vender”, “não consegue vender” e “sem evidência de fraude, mas recebi link suspeito”.
 
 ## Método
 
 1. **Normalização:** o texto é convertido para minúsculas e sem acentos para comparar termos em português.
 2. **Categoria:** cada categoria tem uma lista explícita de palavras/expressões. Vence a categoria com mais termos encontrados; o desempate segue a ordem declarada no código, priorizando categorias operacionais específicas.
-3. **Negação contextual:** cada ocorrência é checada contra negadores imediatamente anteriores na mesma cláusula (“não”, “nunca”, “nenhum”, “sem” de perto etc.), sem atravessar pontuação ou contraste (“mas”). Termo negado não conta; se ele reaparecer afirmado em outra cláusula, conta. A negação interna da expressão do problema (“sem vender”, “não consegue vender”, “não recebe mensagens”) continua valendo como sinal afirmativo.
+3. **Negação contextual:** cada ocorrência é checada contra negadores imediatamente anteriores na mesma cláusula (“não”, “nunca”, “nenhum”, “sem” de perto etc.), sem atravessar pontuação ou contraste (“mas”). Substantivos-ponte de ausência de evidência (“sem qualquer indício/evidência/suspeita/registro de fraude”) também negam o termo; palavra de conteúdo no meio quebra a ponte (“sem dúvida houve fraude” continua escalando). Termo negado não conta; se ele reaparecer afirmado em outra cláusula, conta. A negação interna da expressão do problema (“sem vender”, “não consegue vender”, “não recebe mensagens”) continua valendo como sinal afirmativo. Frases de indisponibilidade geral de PDV/caixas (“todos os PDVs fora do ar”, “nenhum caixa consegue finalizar/vender/operar”, “loja sem nenhum caixa funcionando”) são geradas por combinação equipamento × ação/estado e contam como impacto 3, urgência 3 e sinal de escalonamento.
 4. **Impacto:** procura sinais de alcance — uma pessoa, equipe/setor ou operação inteira. Se nada é informado, assume 1/3 e recomenda perguntar.
 5. **Urgência:** procura sinais de bloqueio/prazo. Se nada é informado, assume 1/3 e recomenda confirmar.
 6. **Prioridade:** matriz impacto × urgência gera P1 crítica, P2 alta, P3 média ou P4 baixa.
@@ -95,7 +95,7 @@ suporte-saas-runbooks/
 
 ## Limitações conhecidas
 
-- Regras por palavras-chave entendem negação apenas no escopo curto e na mesma cláusula. Ironia, negação distante (“não é verdade que...” com oração longa no meio) e duplo sentido continuam exigindo leitura humana.
+- Regras por palavras-chave entendem negação apenas no escopo curto e na mesma cláusula, através de palavras-ponte conhecidas. Ironia, negação distante (“não é verdade que...” com oração longa no meio), substantivo interveniente fora da lista de ponte (ex.: “sem registro no sistema de fraude”) e duplo sentido continuam exigindo leitura humana. Indisponibilidade geral de PDV é reconhecida nas formulações combinatórias previstas; sinônimos fora delas (ex.: “frente de caixa toda travada”) podem exigir reclassificação manual.
 - A classificação depende da qualidade do relato. Chamado vago exige perguntas de diagnóstico antes de fechar prioridade.
 - Impacto/urgência padrão 1/3 é uma escolha conservadora de demonstração; em operação real, o analista deve confirmar alcance e prazo.
 - SLA, filas e destinos de escalonamento são exemplos genéricos, não política de uma empresa específica.
