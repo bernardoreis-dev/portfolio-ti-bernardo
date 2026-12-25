@@ -47,6 +47,12 @@ LIMIAR_SLA_ALERTA = 80.0          # % de SLA abaixo disso vira alerta
 LIMIAR_BACKLOG_ANTIGO_DIAS = 30   # chamado aberto há mais disso é "antigo"
 MIN_RESOLVIDOS_PARA_RANKING = 10  # evita ranking com amostra pequena
 
+# Faixa operacional aceita para durações de suporte. O teto de um ano
+# (8760h) evita que erro de unidade/casa decimal ou valor extremo
+# finito (ex.: 1e308) entre nos KPIs e cause overflow nas médias.
+TEMPO_RESOLUCAO_MAX_H = 8760.0
+SLA_MAX_H = 8760.0
+
 
 @dataclass(frozen=True)
 class Chamado:
@@ -132,16 +138,22 @@ def carregar_chamados(caminho: Path) -> list[Chamado]:
                 ) from exc
 
             sla_h = _float_ou_none(linha["sla_h"], "sla_h", numero_linha)
-            if sla_h is None or sla_h <= 0:
-                raise ErroDeDados(f"linha {numero_linha}: sla_h deve ser maior que zero")
+            if sla_h is None or not 0 < sla_h <= SLA_MAX_H:
+                raise ErroDeDados(
+                    f"linha {numero_linha}: 'sla_h' fora da faixa operacional "
+                    f"(> 0 e <= {SLA_MAX_H:g}h): {linha['sla_h']!r}"
+                )
 
             tempo_resolucao_h = _float_ou_none(
                 linha["tempo_resolucao_h"], "tempo_resolucao_h", numero_linha
             )
-            if tempo_resolucao_h is not None and tempo_resolucao_h < 0:
+            if tempo_resolucao_h is not None and not (
+                0 <= tempo_resolucao_h <= TEMPO_RESOLUCAO_MAX_H
+            ):
                 raise ErroDeDados(
-                    f"linha {numero_linha}: tempo_resolucao_h deve ser "
-                    f"maior ou igual a zero: {linha['tempo_resolucao_h']!r}"
+                    f"linha {numero_linha}: 'tempo_resolucao_h' fora da faixa "
+                    f"operacional (0 a {TEMPO_RESOLUCAO_MAX_H:g}h): "
+                    f"{linha['tempo_resolucao_h']!r}"
                 )
 
             satisfacao = _float_ou_none(

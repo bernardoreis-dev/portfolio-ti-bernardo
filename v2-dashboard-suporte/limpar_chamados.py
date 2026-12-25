@@ -12,7 +12,7 @@ chega limpa. Este script, só com biblioteca padrão:
 - rejeita, com linha e motivo, o que não dá para corrigir sem
   inventar dado: ticket duplicado/vazio, data inválida, campo
   obrigatório vazio, número inválido ou não finito (NaN/inf/-inf),
-  valor fora do domínio,
+  duração fora da faixa operacional de até 8760h, valor fora do domínio,
   satisfação fora de 1-5 e `sla_cumprido` incoerente com
   status/tempo/SLA.
 
@@ -67,6 +67,12 @@ DOMINIOS = {
 }
 
 FORMATOS_DATA = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y")
+
+# Mesma faixa operacional do analisador: durações de suporte de até
+# um ano (8760h). Valor finito acima disso é tratado como erro de
+# origem/unidade e rejeitado para revisão, não aceito no KPI.
+TEMPO_RESOLUCAO_MAX_H = 8760.0
+SLA_MAX_H = 8760.0
 
 
 def _chave(valor: str) -> str:
@@ -157,13 +163,21 @@ def limpar_linhas(linhas: list[tuple[int, dict]]) -> tuple[list[dict], list[dict
                 canonicos[campo] = canonico
 
         sla_h = _numero(registro.get("sla_h", ""))
-        if sla_h is None or sla_h <= 0:
-            motivos.append(f"sla_h inválido ou vazio: {registro.get('sla_h', '')!r}")
+        if sla_h is None or not 0 < sla_h <= SLA_MAX_H:
+            motivos.append(
+                f"sla_h inválido/vazio ou fora da faixa operacional "
+                f"(> 0 e <= {SLA_MAX_H:g}h): {registro.get('sla_h', '')!r}"
+            )
 
         tempo_bruto = registro.get("tempo_resolucao_h", "").strip()
         tempo = _numero(tempo_bruto) if tempo_bruto else None
-        if tempo_bruto and (tempo is None or tempo < 0):
-            motivos.append(f"tempo_resolucao_h inválido: {tempo_bruto!r}")
+        if tempo_bruto and (
+            tempo is None or not 0 <= tempo <= TEMPO_RESOLUCAO_MAX_H
+        ):
+            motivos.append(
+                f"tempo_resolucao_h inválido ou fora da faixa operacional "
+                f"(0 a {TEMPO_RESOLUCAO_MAX_H:g}h): {tempo_bruto!r}"
+            )
 
         satisfacao_bruta = registro.get("satisfacao", "").strip()
         satisfacao = _numero(satisfacao_bruta) if satisfacao_bruta else None
@@ -184,7 +198,12 @@ def limpar_linhas(linhas: list[tuple[int, dict]]) -> tuple[list[dict], list[dict
             if tempo is None and not tempo_bruto:
                 motivos.append("chamado resolvido sem tempo_resolucao_h")
             esperado = None
-            if tempo is not None and sla_h is not None and sla_h > 0:
+            if (
+                tempo is not None
+                and 0 <= tempo <= TEMPO_RESOLUCAO_MAX_H
+                and sla_h is not None
+                and 0 < sla_h <= SLA_MAX_H
+            ):
                 esperado = "Sim" if tempo <= sla_h else "Não"
             if sla_cumprido is None and esperado is not None:
                 sla_cumprido = esperado  # derivável sem inventar dado

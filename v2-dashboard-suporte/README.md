@@ -24,7 +24,7 @@ python3 analise_suporte.py
 # relatorios/rejeitados_limpeza.csv (5 limpos, 9 rejeitados com motivo)
 python3 limpar_chamados.py
 
-# Testes automatizados (33 testes: análise + limpeza, valores calculados à mão)
+# Testes automatizados (38 testes: análise + limpeza, valores calculados à mão)
 python3 -m unittest discover -s tests -v
 ```
 
@@ -50,8 +50,11 @@ Saída esperada com a base incluída:
 ## O que o script faz
 
 1. **Valida a entrada** — colunas obrigatórias, datas ISO, números finitos
-   (NaN/inf/-inf são rejeitados), `sla_h > 0`, `tempo_resolucao_h >= 0`,
-   `satisfacao` inteira de 1 a 5 ou vazia, `ticket_id` vazio ou duplicado.
+   (NaN/inf/-inf são rejeitados), faixa operacional de duração
+   (`tempo_resolucao_h` de 0 a 8760h e `sla_h` maior que 0 até 8760h;
+   8760h = 1 ano), `satisfacao` inteira de 1 a 5 ou vazia, `ticket_id`
+   vazio ou duplicado. Valor finito extremo acima do teto, como `1e308`,
+   é rejeitado na carga com linha e campo, antes de qualquer média/KPI.
    Erro aponta a linha exata do CSV.
 2. **Calcula KPIs** — volume, taxa de resolução, tempo médio/mediano/p90 de resolução,
    os dois SLAs (resolvidos e operacional, ver Método), satisfação média e % de notas 4–5,
@@ -68,7 +71,8 @@ Saída esperada com a base incluída:
 7. **Limpa CSV sujo antes da análise** (`limpar_chamados.py`) — normaliza cabeçalhos,
    espaços, caixa/acentos em campos de domínio, datas em formatos comuns e números com
    vírgula decimal; o que não dá para corrigir sem inventar dado (duplicado, data inválida,
-   campo vazio, número não finito, fora de domínio, SLA incoerente) vai para o relatório de rejeitados com
+   campo vazio, número não finito, duração fora da faixa operacional de 8760h,
+   fora de domínio, SLA incoerente) vai para o relatório de rejeitados com
    linha e motivo. Exemplo incluído: 14 registros sujos -> 5 limpos + 9 rejeitados.
 
 ## Achados na base de estudo
@@ -128,6 +132,10 @@ v2-dashboard-suporte/
 - Satisfação existe só para resolvidos; quem abandonou a fila não aparece na nota.
 - Os limiares de alerta (80% de SLA, 30 dias de backlog) são escolhas de estudo,
   documentadas no código, e devem ser calibrados com a meta de cada operação.
+- O teto operacional de 8760h (1 ano) para tempo de resolução e SLA também é
+  uma escolha de estudo: chamado legítimo acima disso é rejeitado para revisão
+  da origem/unidade, não truncado nem aceito em silêncio. Operação com prazos
+  maiores deve recalibrar a constante nos dois scripts de forma consistente.
 - Não há visualização gráfica nesta V2; os gráficos ficam na versão Excel/SQL (V1).
 - A limpeza conhece os domínios desta operação de estudo (categorias, equipes etc.);
   valor novo legítimo fora do domínio é rejeitado para revisão, não aceito em silêncio.
